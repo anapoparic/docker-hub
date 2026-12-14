@@ -1,0 +1,122 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="model" name="Model">
+    <mxGraphModel dx="851" dy="496" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c11" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#f5f5f5;strokeColor=#666666;" value="«enumeration»&lt;br&gt;Role" vertex="1">
+          <mxGeometry height="102" width="170" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="c11" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="SUPERADMIN&lt;br&gt;ADMIN&lt;br&gt;USER" vertex="1">
+          <mxGeometry height="62" width="170" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#f5f5f5;strokeColor=#666666;" value="«enumeration»&lt;br&gt;Badge" vertex="1">
+          <mxGeometry height="102" width="190" x="250" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="c13" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="NONE&lt;br&gt;VERIFIED_PUBLISHER&lt;br&gt;SPONSORED_OSS" vertex="1">
+          <mxGeometry height="62" width="190" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#f5f5f5;strokeColor=#666666;" value="«enumeration»&lt;br&gt;Visibility" vertex="1">
+          <mxGeometry height="84" width="170" x="640" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="c15" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="PUBLIC&lt;br&gt;PRIVATE" vertex="1">
+          <mxGeometry height="44" width="170" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="User" vertex="1">
+          <mxGeometry height="302" width="300" x="40" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" parent="c17" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- id: int&lt;br&gt;- username: str {unique}&lt;br&gt;- email: str {unique}&lt;br&gt;- passwordHash: str&lt;br&gt;- firstName: str&lt;br&gt;- lastName: str&lt;br&gt;- role: Role&lt;br&gt;- badge: Badge&lt;br&gt;- mustChangePassword: bool&lt;br&gt;- isActive: bool&lt;br&gt;- dateJoined: datetime" vertex="1">
+          <mxGeometry height="206" width="300" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="c17" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="300" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" parent="c17" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ isAdmin(): bool&lt;br&gt;+ isSuperAdmin(): bool&lt;br&gt;+ changePassword(newPassword: str): void" vertex="1">
+          <mxGeometry height="62" width="300" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Repository" vertex="1">
+          <mxGeometry height="230" width="280" x="560" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" parent="c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- id: int&lt;br&gt;- name: str&lt;br&gt;- description: str&lt;br&gt;- visibility: Visibility&lt;br&gt;- isOfficial: bool&lt;br&gt;- createdAt: datetime&lt;br&gt;- updatedAt: datetime" vertex="1">
+          <mxGeometry height="134" width="280" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" parent="c21" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="280" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" parent="c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ fullName(): str&lt;br&gt;+ isVisibleTo(user: User): bool&lt;br&gt;+ badges(): List&lt;str&gt;" vertex="1">
+          <mxGeometry height="62" width="280" y="168" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Tag" vertex="1">
+          <mxGeometry height="160" width="200" x="600" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" parent="c25" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- id: int&lt;br&gt;- name: str&lt;br&gt;- digest: str&lt;br&gt;- sizeBytes: int&lt;br&gt;- os: str&lt;br&gt;- architecture: str&lt;br&gt;- pushedAt: datetime" vertex="1">
+          <mxGeometry height="134" width="200" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" edge="1" parent="1" source="c17" style="endArrow=open;dashed=1;endSize=10;endFill=1;html=1;rounded=0;" target="c11" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" edge="1" parent="1" source="c17" style="endArrow=open;dashed=1;endSize=10;endFill=1;html=1;rounded=0;" target="c13" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" edge="1" parent="1" source="c21" style="endArrow=open;dashed=1;endSize=10;endFill=1;html=1;rounded=0;" target="c15" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" edge="1" parent="1" source="c17" style="endArrow=none;endFill=1;html=1;rounded=0;" target="c21" value="owner">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" connectable="0" parent="c30" style="edgeLabel;html=1;align=center;verticalAlign=bottom;resizable=0;points=[];labelBackgroundColor=none;" value="0..1" vertex="1">
+          <mxGeometry relative="1" x="-0.85" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c32" connectable="0" parent="c30" style="edgeLabel;html=1;align=center;verticalAlign=bottom;resizable=0;points=[];labelBackgroundColor=none;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.85" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c33" edge="1" parent="1" source="c21" style="startArrow=diamondThin;startFill=1;startSize=14;endArrow=none;endFill=1;html=1;rounded=0;" target="c25" value="tags">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" connectable="0" parent="c33" style="edgeLabel;html=1;align=center;verticalAlign=bottom;resizable=0;points=[];labelBackgroundColor=none;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.85" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c35" connectable="0" parent="c33" style="edgeLabel;html=1;align=center;verticalAlign=bottom;resizable=0;points=[];labelBackgroundColor=none;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.85" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c36" edge="1" parent="1" source="c25" style="endArrow=open;endSize=10;endFill=1;html=1;rounded=0;" target="c17" value="pushedBy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="640" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c37" connectable="0" parent="c36" style="edgeLabel;html=1;align=center;verticalAlign=bottom;resizable=0;points=[];labelBackgroundColor=none;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.85" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c38" connectable="0" parent="c36" style="edgeLabel;html=1;align=center;verticalAlign=bottom;resizable=0;points=[];labelBackgroundColor=none;" value="0..1" vertex="1">
+          <mxGeometry relative="1" x="0.85" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c39" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=14;align=left;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="Exactly one SUPERADMIN, created during Setup with mustChangePassword = true." vertex="1">
+          <mxGeometry height="50" width="300" x="40" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="c40" edge="1" parent="1" source="c39" style="endArrow=none;dashed=1;endFill=1;html=1;rounded=0;" target="c17" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c41" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=14;align=left;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="&lt;div&gt;fullName = &quot;owner.username/name&quot; for regular repositories, just &quot;name&quot; for official ones (isOfficial = true, owner = null).&lt;/div&gt;&lt;div&gt;An official repository carries the Docker Official Image badge; other badges come from the owner (User.badge).&lt;/div&gt;&lt;div&gt;name is unique per owner; for official repositories it is unique globally.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="150" width="260" x="880" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="c42" edge="1" parent="1" source="c41" style="endArrow=none;dashed=1;endFill=1;html=1;rounded=0;" target="c21" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
