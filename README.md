@@ -50,6 +50,5 @@ python manage.py test
 | `config/` | Project settings and main URL configuration |
 | `accounts/` | Users, roles, authentication, system setup |
 | `repositories/` | Repositories, tags, search (Explore) |
-| `organizations/` | Organizations, members, teams |
 | `templates/` | Shared HTML templates |
 | `static/` | Shared CSS, JavaScript and images |
