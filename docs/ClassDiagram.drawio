@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="model" name="Model">
-    <mxGraphModel dx="851" dy="496" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="1247" dy="728" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -25,7 +25,7 @@
         <mxCell id="c17" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="User" vertex="1">
           <mxGeometry height="302" width="300" x="40" y="220" as="geometry" />
         </mxCell>
-        <mxCell id="c18" parent="c17" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- id: int&lt;br&gt;- username: str {unique}&lt;br&gt;- email: str {unique}&lt;br&gt;- passwordHash: str&lt;br&gt;- firstName: str&lt;br&gt;- lastName: str&lt;br&gt;- role: Role&lt;br&gt;- badge: Badge&lt;br&gt;- mustChangePassword: bool&lt;br&gt;- isActive: bool&lt;br&gt;- dateJoined: datetime" vertex="1">
+        <mxCell id="c18" parent="c17" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- id: UUID&lt;br&gt;- username: str {unique}&lt;br&gt;- email: str {unique}&lt;br&gt;- passwordHash: str&lt;br&gt;- firstName: str&lt;br&gt;- lastName: str&lt;br&gt;- role: Role&lt;br&gt;- badge: Badge&lt;br&gt;- mustChangePassword: bool&lt;br&gt;- isActive: bool&lt;br&gt;- dateJoined: datetime" vertex="1">
           <mxGeometry height="206" width="300" y="26" as="geometry" />
         </mxCell>
         <mxCell id="c19" parent="c17" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
