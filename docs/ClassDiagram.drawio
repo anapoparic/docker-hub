@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="model" name="Model">
-    <mxGraphModel dx="1247" dy="728" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="1315" dy="767" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -35,21 +35,21 @@
           <mxGeometry height="62" width="300" y="240" as="geometry" />
         </mxCell>
         <mxCell id="c21" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Repository" vertex="1">
-          <mxGeometry height="230" width="280" x="560" y="220" as="geometry" />
+          <mxGeometry height="210" width="280" x="560" y="220" as="geometry" />
         </mxCell>
-        <mxCell id="c22" parent="c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- id: int&lt;br&gt;- name: str&lt;br&gt;- description: str&lt;br&gt;- visibility: Visibility&lt;br&gt;- isOfficial: bool&lt;br&gt;- createdAt: datetime&lt;br&gt;- updatedAt: datetime" vertex="1">
+        <mxCell id="c22" parent="c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- id: UUID&lt;br&gt;- name: str&lt;br&gt;- description: str&lt;br&gt;- visibility: Visibility&lt;br&gt;- isOfficial: bool&lt;br&gt;- createdAt: datetime&lt;br&gt;- updatedAt: datetime" vertex="1">
           <mxGeometry height="134" width="280" y="26" as="geometry" />
         </mxCell>
         <mxCell id="c23" parent="c21" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
           <mxGeometry height="8" width="280" y="160" as="geometry" />
         </mxCell>
-        <mxCell id="c24" parent="c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ fullName(): str&lt;br&gt;+ isVisibleTo(user: User): bool&lt;br&gt;+ badges(): List&lt;str&gt;" vertex="1">
-          <mxGeometry height="62" width="280" y="168" as="geometry" />
+        <mxCell id="c24" parent="c21" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ fullName(): str&lt;br&gt;+ isVisibleTo(user: User): bool" vertex="1">
+          <mxGeometry height="42" width="280" y="168" as="geometry" />
         </mxCell>
         <mxCell id="c25" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Tag" vertex="1">
           <mxGeometry height="160" width="200" x="600" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="c26" parent="c25" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- id: int&lt;br&gt;- name: str&lt;br&gt;- digest: str&lt;br&gt;- sizeBytes: int&lt;br&gt;- os: str&lt;br&gt;- architecture: str&lt;br&gt;- pushedAt: datetime" vertex="1">
+        <mxCell id="c26" parent="c25" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- id: UUID&lt;br&gt;- name: str&lt;br&gt;- digest: str&lt;br&gt;- sizeBytes: long&lt;br&gt;- os: str&lt;br&gt;- architecture: str&lt;div&gt;- createdAt: datetime&lt;br&gt;- pushedAt: datetime&lt;/div&gt;" vertex="1">
           <mxGeometry height="134" width="200" y="26" as="geometry" />
         </mxCell>
         <mxCell id="c27" edge="1" parent="1" source="c17" style="endArrow=open;dashed=1;endSize=10;endFill=1;html=1;rounded=0;" target="c11" value="">
@@ -79,7 +79,7 @@
         </mxCell>
         <mxCell id="c34" connectable="0" parent="c33" style="edgeLabel;html=1;align=center;verticalAlign=bottom;resizable=0;points=[];labelBackgroundColor=none;" value="1" vertex="1">
           <mxGeometry relative="1" x="-0.85" as="geometry">
-            <mxPoint as="offset" />
+            <mxPoint x="10" y="10" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="c35" connectable="0" parent="c33" style="edgeLabel;html=1;align=center;verticalAlign=bottom;resizable=0;points=[];labelBackgroundColor=none;" value="0..*" vertex="1">
