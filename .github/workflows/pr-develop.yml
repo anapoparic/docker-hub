@@ -1,0 +1,121 @@
+name: CI
+
+# Runs on every pull request to develop (opened, updated with new commits, reopened).
+# A failing run blocks the merge once branch protection requires these checks.
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+# A new push to the same PR cancels the run that is still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Ruff (errors and import order)
+        run: ruff check .
+
+      - name: Black (formatting)
+        run: black --check .
+
+  test:
+    name: Tests
+    needs: lint
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: dockerhub
+          POSTGRES_USER: dockerhub
+          POSTGRES_PASSWORD: dockerhub
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dockerhub"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      SECRET_KEY: ci-only-secret-key
+      DEBUG: "False"
+      POSTGRES_DB: dockerhub
+      POSTGRES_USER: dockerhub
+      POSTGRES_PASSWORD: dockerhub
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      REDIS_URL: redis://localhost:6379/0
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Check for missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Unit tests
+        run: pytest -m "not integration" --cov --cov-report=
+
+      # Exit code 5 means "no tests selected"; that is fine while there are no integration tests.
+      - name: Integration tests
+        run: pytest -m integration --cov --cov-append --cov-report= || [ $? -eq 5 ]
+
+      - name: Coverage report
+        run: |
+          coverage report
+          coverage xml
+          echo '## Coverage' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          coverage report >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
