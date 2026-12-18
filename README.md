@@ -2,40 +2,97 @@
 
 A simplified Docker Hub platform built with Django for the Software Configuration Management course.
 
-## Requirements
+## Architecture
+
+The application runs as four containers orchestrated with Docker Compose:
+
+| Service | Image | Purpose |
+|---|---|---|
+| `nginx` | `nginx:1.27-alpine` | Reverse proxy and static files, the only entry point (port 80) |
+| `web` | built from `Dockerfile` | Django application served by Gunicorn |
+| `db` | `postgres:16` | PostgreSQL database |
+| `redis` | `redis:7-alpine` | In-memory cache |
+
+## Getting the code
+
+```bash
+git clone <repository-url>
+cd docker-hub
+```
+
+Create the `.env` file from the template:
+
+```bash
+copy .env.example .env       # Windows
+cp .env.example .env         # Linux / macOS
+```
+
+## Running with Docker (recommended)
+
+### Requirements
+
+- Docker Desktop (or Docker Engine with Docker Compose)
+
+### Steps
+
+1. Set `SECRET_KEY`, `POSTGRES_PASSWORD` and `REDIS_PASSWORD` in `.env`.
+   Use letters and digits only for `REDIS_PASSWORD`.
+2. Build and start all containers:
+   ```bash
+   docker compose up --build -d
+   ```
+3. Open http://localhost
+
+On startup, the `web` container automatically applies migrations and collects static files.
+
+### Useful commands
+
+```bash
+docker compose ps                      # list running containers
+docker compose logs -f web             # follow logs of the web container
+docker compose exec web python manage.py createsuperuser   # create a Django admin user
+docker compose down                    # stop containers (data is kept)
+docker compose down -v                 # stop containers and DELETE all data
+```
+
+### Connecting with database tools
+
+Ports are bound to `localhost` only.
+
+| Tool | Host | Port | Credentials |
+|---|---|---|---|
+| PostgreSQL (e.g. DBeaver) | `localhost` | `5433` | `POSTGRES_USER` / `POSTGRES_PASSWORD` from `.env` |
+| Redis (e.g. RedisInsight) | `localhost` | `6379` | password: `REDIS_PASSWORD` from `.env` |
+
+PostgreSQL uses port `5433` to avoid conflicts with a locally installed PostgreSQL.
+
+## Local development (without Docker)
+
+Without Docker, the project uses SQLite and a local memory cache instead of PostgreSQL and Redis.
+
+### Requirements
 
 - Python 3.12+
-- Git
 
-## Local setup
+### Steps
 
-1. Clone the repository and enter the project folder:
-   ```bash
-   git clone <repository-url>
-   cd docker-hub
-   ```
-2. Create and activate a virtual environment:
+1. Create and activate a virtual environment:
    ```bash
    python -m venv venv
    venv\Scripts\activate        # Windows (cmd)
    venv\Scripts\Activate.ps1    # Windows (PowerShell)
    source venv/bin/activate     # Linux / macOS
    ```
-3. Install dependencies:
+2. Install dependencies:
    ```bash
    pip install -r requirements.txt
    ```
-4. Create the `.env` file from the template:
-   ```bash
-   copy .env.example .env       # Windows
-   cp .env.example .env         # Linux / macOS
-   ```
-5. Apply migrations and start the server:
+3. Apply migrations and start the server:
    ```bash
    python manage.py migrate
    python manage.py runserver
    ```
-6. Open http://127.0.0.1:8000
+4. Open http://127.0.0.1:8000
 
 ## Running tests
 
@@ -43,12 +100,29 @@ A simplified Docker Hub platform built with Django for the Software Configuratio
 python manage.py test
 ```
 
+## Environment variables
+
+| Variable | Description |
+|---|---|
+| `SECRET_KEY` | Django secret key |
+| `DEBUG` | `True` or `False` |
+| `ALLOWED_HOSTS` | Comma-separated list of allowed hosts |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | PostgreSQL database, user and password |
+| `REDIS_PASSWORD` | Redis password |
+
+`POSTGRES_HOST`, `POSTGRES_PORT` and `REDIS_URL` are set by `docker-compose.yml`.
+When `POSTGRES_HOST` is not set, the project uses SQLite. When `REDIS_URL` is not set, it uses a local memory cache.
+
 ## Project structure
 
-| Folder | Purpose |
+| Path | Purpose |
 |---|---|
 | `config/` | Project settings and main URL configuration |
 | `accounts/` | Users, roles, authentication, system setup |
 | `repositories/` | Repositories, tags, search (Explore) |
 | `templates/` | Shared HTML templates |
 | `static/` | Shared CSS, JavaScript and images |
+| `nginx/` | nginx configuration |
+| `Dockerfile` | Image for the Django application |
+| `docker-entrypoint.sh` | Runs migrations and `collectstatic` before starting Gunicorn |
+| `docker-compose.yml` | All services and how they are connected |
