@@ -1,4 +1,3 @@
-import pytest
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -17,7 +16,6 @@ class ProjectSetupTests(TestCase):
         self.assertTrue(user.check_password('Ana123!'))
 
 
-@pytest.mark.integration
 class HomePageTests(TestCase):
 
     def test_home_page_loads(self):

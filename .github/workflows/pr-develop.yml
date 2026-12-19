@@ -102,12 +102,8 @@ jobs:
       - name: Check for missing migrations
         run: python manage.py makemigrations --check --dry-run
 
-      - name: Unit tests
-        run: pytest -m "not integration" --cov --cov-report=
-
-      # Exit code 5 means "no tests selected"; that is fine while there are no integration tests.
-      - name: Integration tests
-        run: pytest -m integration --cov --cov-append --cov-report= || [ $? -eq 5 ]
+      - name: Run all tests (unit and integration)
+        run: coverage run manage.py test
 
       - name: Coverage report
         run: |

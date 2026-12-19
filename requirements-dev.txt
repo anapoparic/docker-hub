@@ -1,9 +1,7 @@
 -r requirements.txt
 
-# Tests
-pytest==9.2.0
-pytest-django==4.14.0
-pytest-cov==7.1.0
+# Test coverage (tests run with python manage.py test)
+coverage==7.18.0
 
 # Code quality
 ruff==0.17.7

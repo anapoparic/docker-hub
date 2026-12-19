@@ -105,15 +105,16 @@ pip install -r requirements-dev.txt
 Run the same checks as CI:
 
 ```bash
-ruff check .                    # errors and import order (ruff check . --fix fixes most of them)
-black --check .                 # formatting (black . reformats the code)
-pytest                          # all tests
-pytest -m "not integration"     # unit tests only
-pytest -m integration           # integration tests only (endpoints, APIClient)
-pytest --cov --cov-report=term  # tests with a coverage report
+ruff check .                         # errors and import order (ruff check . --fix fixes most of them)
+black --check .                      # formatting (black . reformats the code)
+python manage.py test                # all tests (unit and integration)
+python manage.py test accounts       # tests of one app
+coverage run manage.py test          # all tests, measuring coverage
+coverage report                      # coverage report after the run above
 ```
 
-Mark endpoint tests with `@pytest.mark.integration`; everything else counts as a unit test.
+Tests use Django's test tools (`TestCase`, `setUpTestData`, `setUp`, the test `Client`) and live in
+each app's `tests/` folder, in files named `test_*.py`.
 
 Locally the tests use SQLite. When `POSTGRES_HOST` is set (as in CI and Docker), Django uses
 PostgreSQL with the `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_PORT` variables.
@@ -123,7 +124,7 @@ PostgreSQL with the `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POS
 `.github/workflows/pr-develop.yml` runs on every pull request to `develop`:
 
 1. **Lint**: ruff and black
-2. **Tests**: unit and integration tests against PostgreSQL and Redis services, with a migration check and a coverage report (shown in the run summary and uploaded as an artifact)
+2. **Tests**: all unit and integration tests (`python manage.py test`) against PostgreSQL and Redis services, with a migration check and a coverage report (shown in the run summary and uploaded as an artifact)
 3. **Docker build**: checks that the application image builds
 
 Tests and Docker build start after lint passes and run in parallel.
