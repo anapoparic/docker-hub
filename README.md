@@ -118,6 +118,17 @@ Mark endpoint tests with `@pytest.mark.integration`; everything else counts as a
 Locally the tests use SQLite. When `POSTGRES_HOST` is set (as in CI and Docker), Django uses
 PostgreSQL with the `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_PORT` variables.
 
+## Continuous integration
+
+`.github/workflows/pr-develop.yml` runs on every pull request to `develop`:
+
+1. **Lint**: ruff and black
+2. **Tests**: unit and integration tests against PostgreSQL and Redis services, with a migration check and a coverage report (shown in the run summary and uploaded as an artifact)
+3. **Docker build**: checks that the application image builds
+
+Tests and Docker build start after lint passes and run in parallel.
+A pull request can be merged only when all checks pass.
+
 ## Environment variables
 
 | Variable | Description |
