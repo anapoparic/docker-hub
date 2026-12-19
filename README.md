@@ -43,7 +43,18 @@ cp .env.example .env         # Linux / macOS
    ```
 3. Open http://localhost
 
-On startup, the `web` container automatically applies migrations and collects static files.
+On startup, the `web` container automatically applies migrations, creates the superadmin (only the first time) and collects static files.
+
+### Superadmin
+
+On the first start, a superadmin account is created with a random password:
+
+- Username: `admin` (change it with `SUPERADMIN_USERNAME` in `.env` before the first start)
+- Password: written to **`secrets/superadmin_password.txt`** in the project folder
+
+Log in at http://localhost/accounts/login/. On the first login the superadmin must change the password; until then every other page redirects to the password change form.
+
+Without Docker, create the superadmin with `python manage.py setup_superadmin`. The password file is in the same place.
 
 ### Useful commands
 

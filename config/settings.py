@@ -50,6 +50,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'accounts.middleware.ForcePasswordChangeMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -152,6 +153,18 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Authentication
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'home'
+LOGOUT_REDIRECT_URL = 'home'
+
+# Superadmin setup (python manage.py setup_superadmin)
+SUPERADMIN_USERNAME = os.getenv('SUPERADMIN_USERNAME', 'admin')
+SUPERADMIN_EMAIL = os.getenv('SUPERADMIN_EMAIL', 'admin@localhost')
+SUPERADMIN_PASSWORD_FILE = Path(
+    os.getenv('SUPERADMIN_PASSWORD_FILE', BASE_DIR / 'secrets' / 'superadmin_password.txt')
+)
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
