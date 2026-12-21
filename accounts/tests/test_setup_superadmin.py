@@ -3,6 +3,7 @@ from io import StringIO
 from pathlib import Path
 
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
 from accounts.models import Role, User
@@ -62,3 +63,21 @@ class SetupSuperadminCommandTests(TestCase):
         self.assertIn('already exists', output)
         self.assertEqual(User.objects.filter(role=Role.SUPERADMIN).count(), 1)
         self.assertEqual(self.password_file.read_text(), first_password)
+
+    def test_fails_with_clear_message_when_username_is_taken(self):
+        User.objects.create_user(username='admin', email='other@localhost', password='x')
+
+        with self.assertRaisesMessage(CommandError, 'username "admin" is already taken'):
+            self.run_command()
+
+        self.assertFalse(User.objects.filter(role=Role.SUPERADMIN).exists())
+        self.assertFalse(self.password_file.exists())
+
+    def test_fails_with_clear_message_when_email_is_taken(self):
+        User.objects.create_user(username='someone', email='admin@localhost', password='x')
+
+        with self.assertRaisesMessage(CommandError, 'email "admin@localhost" is already taken'):
+            self.run_command()
+
+        self.assertFalse(User.objects.filter(role=Role.SUPERADMIN).exists())
+        self.assertFalse(self.password_file.exists())

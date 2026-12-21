@@ -27,11 +27,14 @@ class ForcePasswordChangeTests(TestCase):
         self.password_change_url = reverse('accounts:password_change')
 
     def change_password(self):
-        return self.client.post(self.password_change_url, {
-            'old_password': 'Initial-pass-123',
-            'new_password1': 'Brand-new-pass-456',
-            'new_password2': 'Brand-new-pass-456',
-        })
+        return self.client.post(
+            self.password_change_url,
+            {
+                'old_password': 'Initial-pass-123',
+                'new_password1': 'Brand-new-pass-456',
+                'new_password2': 'Brand-new-pass-456',
+            },
+        )
 
     def test_login_page_loads(self):
         response = self.client.get(reverse('accounts:login'))
@@ -66,11 +69,14 @@ class ForcePasswordChangeTests(TestCase):
     def test_wrong_old_password_keeps_the_flag(self):
         self.client.login(username='admin', password='Initial-pass-123')
 
-        response = self.client.post(self.password_change_url, {
-            'old_password': 'wrong',
-            'new_password1': 'Brand-new-pass-456',
-            'new_password2': 'Brand-new-pass-456',
-        })
+        response = self.client.post(
+            self.password_change_url,
+            {
+                'old_password': 'wrong',
+                'new_password1': 'Brand-new-pass-456',
+                'new_password2': 'Brand-new-pass-456',
+            },
+        )
 
         self.assertEqual(response.status_code, 200)
         self.superadmin.refresh_from_db()
