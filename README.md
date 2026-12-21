@@ -94,11 +94,41 @@ Without Docker, the project uses SQLite and a local memory cache instead of Post
    ```
 4. Open http://127.0.0.1:8000
 
-## Running tests
+## Running tests and code checks
+
+Install the development tools once:
 
 ```bash
-python manage.py test
+pip install -r requirements-dev.txt
 ```
+
+Run the same checks as CI:
+
+```bash
+ruff check .                         # errors and import order (ruff check . --fix fixes most of them)
+black --check .                      # formatting (black . reformats the code)
+python manage.py test                # all tests (unit and integration)
+python manage.py test accounts       # tests of one app
+coverage run manage.py test          # all tests, measuring coverage
+coverage report                      # coverage report after the run above
+```
+
+Tests use Django's test tools (`TestCase`, `setUpTestData`, `setUp`, the test `Client`) and live in
+each app's `tests/` folder, in files named `test_*.py`.
+
+Locally the tests use SQLite. When `POSTGRES_HOST` is set (as in CI and Docker), Django uses
+PostgreSQL with the `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_PORT` variables.
+
+## Continuous integration
+
+`.github/workflows/pr-develop.yml` runs on every pull request to `develop` and after each merge into it:
+
+1. **Lint**: ruff and black
+2. **Tests**: all unit and integration tests (`python manage.py test`) against PostgreSQL and Redis services, with a migration check and a coverage report (shown in the run summary and uploaded as an artifact)
+3. **Docker build**: checks that the application image builds
+
+Lint and Docker build run in parallel; Tests start after lint passes.
+A pull request can be merged only when all checks pass.
 
 ## Environment variables
 

@@ -15,6 +15,9 @@ class ProjectSetupTests(TestCase):
         self.assertEqual(user.username, 'ana')
         self.assertTrue(user.check_password('Ana123!'))
 
+
+class HomePageTests(TestCase):
+
     def test_home_page_loads(self):
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
