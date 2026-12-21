@@ -1,9 +1,12 @@
 name: CI
 
-# Runs on every pull request to develop (opened, updated with new commits, reopened).
+# Runs on every pull request to develop (opened, updated with new commits, reopened)
+# and on develop itself after each merge.
 # A failing run blocks the merge once branch protection requires these checks.
 on:
   pull_request:
+    branches: [develop]
+  push:
     branches: [develop]
 
 permissions:
@@ -64,7 +67,7 @@ jobs:
           --health-retries 10
 
       redis:
-        image: redis:7
+        image: redis:7-alpine
         ports:
           - 6379:6379
         options: >-
@@ -122,7 +125,6 @@ jobs:
 
   docker:
     name: Docker build
-    needs: lint
     runs-on: ubuntu-latest
     steps:
       - name: Check out code

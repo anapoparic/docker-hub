@@ -121,13 +121,13 @@ PostgreSQL with the `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POS
 
 ## Continuous integration
 
-`.github/workflows/pr-develop.yml` runs on every pull request to `develop`:
+`.github/workflows/pr-develop.yml` runs on every pull request to `develop` and after each merge into it:
 
 1. **Lint**: ruff and black
 2. **Tests**: all unit and integration tests (`python manage.py test`) against PostgreSQL and Redis services, with a migration check and a coverage report (shown in the run summary and uploaded as an artifact)
 3. **Docker build**: checks that the application image builds
 
-Tests and Docker build start after lint passes and run in parallel.
+Lint and Docker build run in parallel; Tests start after lint passes.
 A pull request can be merged only when all checks pass.
 
 ## Environment variables
