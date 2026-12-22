@@ -43,14 +43,37 @@ cp .env.example .env         # Linux / macOS
    ```
 3. Open http://localhost
 
-On startup, the `web` container automatically applies migrations and collects static files.
+On startup, the `web` container automatically applies migrations, creates the superadmin (only the first time) and collects static files.
+
+### Superadmin
+
+On the first start, a superadmin account is created with a random password:
+
+- Username: `admin` (change it with `SUPERADMIN_USERNAME` in `.env` before the first start)
+- Password: written to **`secrets/superadmin_password.txt`** in the project folder
+
+Log in at http://localhost/accounts/login/. On the first login the superadmin must change the password; until then every other page redirects to the password change form.
+
+Without Docker, create the superadmin with `python manage.py setup_superadmin`. The password file is in the same place.
+
+The superadmin can also use the Django admin at http://localhost/admin/.
+
+**Lost password file.** The password is created only once. If `secrets/` is deleted, the command only reports that the superadmin already exists. Set a new password with:
+
+```bash
+docker compose exec web python manage.py changepassword admin   # Docker
+python manage.py changepassword admin                           # without Docker
+```
+
+**Linux.** The file is created by the container as `root` with permissions `600`, so on Linux you may need `sudo cat secrets/superadmin_password.txt` to read it.
+
+**Existing local database.** Migration `0002` makes email unique. If your local database already has users with the same email (including an empty one), the migration fails. Recreate the local database: `docker compose down -v` (Docker) or delete `db.sqlite3` (without Docker).
 
 ### Useful commands
 
 ```bash
 docker compose ps                      # list running containers
 docker compose logs -f web             # follow logs of the web container
-docker compose exec web python manage.py createsuperuser   # create a Django admin user
 docker compose down                    # stop containers (data is kept)
 docker compose down -v                 # stop containers and DELETE all data
 ```

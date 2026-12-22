@@ -18,6 +18,9 @@ htmlcov/
 .env.*
 !.env.example
 
+# Generated superadmin password
+secrets/
+
 # Local database
 db.sqlite3
 

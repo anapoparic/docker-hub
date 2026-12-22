@@ -17,3 +17,20 @@ header a {
 main {
     padding: 24px;
 }
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+}
+
+header nav form {
+    margin: 0;
+}
