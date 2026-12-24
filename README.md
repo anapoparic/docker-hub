@@ -4,7 +4,7 @@ A simplified Docker Hub platform built with Django for the Software Configuratio
 
 ## Architecture
 
-The application runs as four containers orchestrated with Docker Compose:
+The application runs as five containers orchestrated with Docker Compose:
 
 | Service | Image | Purpose |
 |---|---|---|
@@ -12,6 +12,7 @@ The application runs as four containers orchestrated with Docker Compose:
 | `web` | built from `Dockerfile` | Django application served by Gunicorn |
 | `db` | `postgres:16` | PostgreSQL database |
 | `redis` | `redis:7-alpine` | In-memory cache |
+| `registry` | `registry:2` | Container registry (CNCF Distribution) that stores the pushed images |
 
 ## Getting the code
 
@@ -68,6 +69,22 @@ python manage.py changepassword admin                           # without Docker
 **Linux.** The file is created by the container as `root` with permissions `600`, so on Linux you may need `sudo cat secrets/superadmin_password.txt` to read it.
 
 **Existing local database.** Migration `0002` makes email unique. If your local database already has users with the same email (including an empty one), the migration fails. Recreate the local database: `docker compose down -v` (Docker) or delete `db.sqlite3` (without Docker).
+
+### Container registry
+
+Images are pushed to and pulled from our own registry through nginx (`http://localhost/v2/`):
+
+```bash
+docker pull alpine
+docker tag alpine localhost/test/alpine
+docker push localhost/test/alpine
+docker pull localhost/test/alpine
+curl http://localhost/v2/_catalog     # lists the repositories in the registry
+```
+
+Docker allows `localhost` without HTTPS, so no certificates are needed for local development.
+
+> The registry has no authentication yet, so anyone who can reach it can push and pull. It is meant for local development only until registry authentication is added.
 
 ### Useful commands
 
