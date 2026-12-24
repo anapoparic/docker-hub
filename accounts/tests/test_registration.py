@@ -84,3 +84,14 @@ class RegistrationViewTests(TestCase):
         self.client.force_login(user)
         response = self.client.get(self.url)
         self.assertRedirects(response, reverse('home'))
+
+    def test_email_is_saved_in_lowercase(self):
+        self.client.post(self.url, self.valid_data(email='Ana@Example.COM'))
+        user = User.objects.get(username='ana')
+        self.assertEqual(user.email, 'ana@example.com')
+
+    def test_duplicate_username_is_rejected_case_insensitive(self):
+        User.objects.create_user(username='ana', email='other@example.com', password='x')
+        response = self.client.post(self.url, self.valid_data(username='ANA'))
+        self.assertContains(response, 'A user with that username already exists.')
+        self.assertEqual(User.objects.count(), 1)
