@@ -155,6 +155,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Authentication
+AUTHENTICATION_BACKENDS = ['accounts.backends.CaseInsensitiveModelBackend']
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
