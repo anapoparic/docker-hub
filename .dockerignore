@@ -1,0 +1,45 @@
+# Git
+.git/
+.gitignore
+.gitattributes
+.github/
+
+# Secrets and local settings
+.env
+.env.*
+secrets/
+certs/
+
+# Python
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+
+# Local data and generated files
+db.sqlite3
+db.sqlite3-journal
+logs/
+*.log
+staticfiles/
+media/
+
+# Testing
+.pytest_cache/
+.coverage
+coverage.xml
+.ruff_cache/
+htmlcov/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Docker and documentation files
+Dockerfile
+docker-compose.yml
+.dockerignore
+docs/
+*.md

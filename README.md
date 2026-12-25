@@ -1,1 +1,207 @@
-# docker-hub
+# Docker Hub
+
+A simplified Docker Hub platform built with Django for the Software Configuration Management course.
+
+## Architecture
+
+The application runs as five containers orchestrated with Docker Compose:
+
+| Service | Image | Purpose |
+|---|---|---|
+| `nginx` | `nginx:1.27-alpine` | Reverse proxy and static files, the only entry point (port 80) |
+| `web` | built from `Dockerfile` | Django application served by Gunicorn |
+| `db` | `postgres:16` | PostgreSQL database |
+| `redis` | `redis:7-alpine` | In-memory cache |
+| `registry` | `registry:2` | Container registry (CNCF Distribution) that stores the pushed images |
+
+## Getting the code
+
+```bash
+git clone <repository-url>
+cd docker-hub
+```
+
+Create the `.env` file from the template:
+
+```bash
+copy .env.example .env       # Windows
+cp .env.example .env         # Linux / macOS
+```
+
+## Running with Docker (recommended)
+
+### Requirements
+
+- Docker Desktop (or Docker Engine with Docker Compose)
+
+### Steps
+
+1. Set `SECRET_KEY`, `POSTGRES_PASSWORD` and `REDIS_PASSWORD` in `.env`.
+   Use letters and digits only for `REDIS_PASSWORD`.
+2. Build and start all containers:
+   ```bash
+   docker compose up --build -d
+   ```
+3. Open http://localhost
+
+On startup, the `web` container automatically applies migrations, creates the superadmin (only the first time) and collects static files.
+
+### Superadmin
+
+On the first start, a superadmin account is created with a random password:
+
+- Username: `admin` (change it with `SUPERADMIN_USERNAME` in `.env` before the first start)
+- Password: written to **`secrets/superadmin_password.txt`** in the project folder
+
+Log in at http://localhost/accounts/login/. On the first login the superadmin must change the password; until then every other page redirects to the password change form.
+
+Without Docker, create the superadmin with `python manage.py setup_superadmin`. The password file is in the same place.
+
+The superadmin can also use the Django admin at http://localhost/admin/.
+
+**Lost password file.** The password is created only once. If `secrets/` is deleted, the command only reports that the superadmin already exists. Set a new password with:
+
+```bash
+docker compose exec web python manage.py changepassword admin   # Docker
+python manage.py changepassword admin                           # without Docker
+```
+
+**Linux.** The file is created by the container as `root` with permissions `600`, so on Linux you may need `sudo cat secrets/superadmin_password.txt` to read it.
+
+**Existing local database.** Migration `0002` makes email unique. If your local database already has users with the same email (including an empty one), the migration fails. Recreate the local database: `docker compose down -v` (Docker) or delete `db.sqlite3` (without Docker).
+
+### Container registry
+
+Images are pushed to and pulled from our own registry through nginx (`http://localhost/v2/`):
+
+```bash
+docker pull alpine
+docker tag alpine localhost/test/alpine
+docker push localhost/test/alpine
+docker pull localhost/test/alpine
+curl http://localhost/v2/_catalog     # lists the repositories in the registry
+```
+
+Docker allows `localhost` without HTTPS, so no certificates are needed for local development.
+
+> The registry has no authentication yet, so anyone who can reach it can push and pull. It is meant for local development only until registry authentication is added.
+
+### Useful commands
+
+```bash
+docker compose ps                      # list running containers
+docker compose logs -f web             # follow logs of the web container
+docker compose down                    # stop containers (data is kept)
+docker compose down -v                 # stop containers and DELETE all data
+```
+
+### Connecting with database tools
+
+Ports are bound to `localhost` only.
+
+| Tool | Host | Port | Credentials |
+|---|---|---|---|
+| PostgreSQL (e.g. DBeaver) | `localhost` | `5433` | `POSTGRES_USER` / `POSTGRES_PASSWORD` from `.env` |
+| Redis (e.g. RedisInsight) | `localhost` | `6379` | password: `REDIS_PASSWORD` from `.env` |
+
+PostgreSQL uses port `5433` to avoid conflicts with a locally installed PostgreSQL.
+
+## Local development (without Docker)
+
+Without Docker, the project uses SQLite and a local memory cache instead of PostgreSQL and Redis.
+
+### Requirements
+
+- Python 3.12+
+
+### Steps
+
+1. Create and activate a virtual environment:
+   ```bash
+   python -m venv venv
+   venv\Scripts\activate        # Windows (cmd)
+   venv\Scripts\Activate.ps1    # Windows (PowerShell)
+   source venv/bin/activate     # Linux / macOS
+   ```
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Apply migrations and start the server:
+   ```bash
+   python manage.py migrate
+   python manage.py runserver
+   ```
+4. Open http://127.0.0.1:8000
+
+## Running tests and code checks
+
+Install the development tools once:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+Run the same checks as CI:
+
+```bash
+ruff check .                         # errors and import order (ruff check . --fix fixes most of them)
+black --check .                      # formatting (black . reformats the code)
+python manage.py test                # all tests (unit and integration)
+python manage.py test accounts       # tests of one app
+coverage run manage.py test          # all tests, measuring coverage
+coverage report                      # coverage report after the run above
+```
+
+Tests use Django's test tools (`TestCase`, `setUpTestData`, `setUp`, the test `Client`) and live in
+each app's `tests/` folder, in files named `test_*.py`.
+
+Locally the tests use SQLite. When `POSTGRES_HOST` is set (as in CI and Docker), Django uses
+PostgreSQL with the `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_PORT` variables.
+
+## Continuous integration
+
+`.github/workflows/pr-develop.yml` runs on every pull request to `develop` or `main` and after each merge into `develop`:
+
+1. **Lint**: ruff and black
+2. **Tests**: all unit and integration tests (`python manage.py test`) against PostgreSQL and Redis services, with a migration check and a coverage report (shown in the run summary and uploaded as an artifact)
+3. **Docker build**: checks that the application image builds
+
+Lint and Docker build run in parallel; Tests start after lint passes.
+A pull request can be merged only when all checks pass.
+
+## Deployment
+
+`.github/workflows/deploy-main.yml` runs after each merge into `main` and when a version tag (`v1.2.3`) is pushed. It can also be started by hand from the Actions tab, but it pushes the image only from `main` or a version tag:
+
+1. **Tests**: the same tests as in CI
+2. **Build and push**: builds the Docker image and pushes it to Docker Hub as `<user>/docker-hub:latest`, `<user>/docker-hub:<commit SHA>` and, for a version tag, `<user>/docker-hub:1.2.3`
+
+The image is pushed only if the tests pass. The workflow needs the repository variable `DOCKERHUB_USERNAME` and the secret `DOCKERHUB_TOKEN` (a Docker Hub access token with read and write access).
+
+## Environment variables
+
+| Variable | Description |
+|---|---|
+| `SECRET_KEY` | Django secret key |
+| `DEBUG` | `True` or `False` |
+| `ALLOWED_HOSTS` | Comma-separated list of allowed hosts |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | PostgreSQL database, user and password |
+| `REDIS_PASSWORD` | Redis password |
+
+`POSTGRES_HOST`, `POSTGRES_PORT` and `REDIS_URL` are set by `docker-compose.yml`.
+When `POSTGRES_HOST` is not set, the project uses SQLite. When `REDIS_URL` is not set, it uses a local memory cache.
+
+## Project structure
+
+| Path | Purpose |
+|---|---|
+| `config/` | Project settings and main URL configuration |
+| `accounts/` | Users, roles, authentication, system setup |
+| `repositories/` | Repositories, tags, search (Explore) |
+| `templates/` | Shared HTML templates |
+| `static/` | Shared CSS, JavaScript and images |
+| `nginx/` | nginx configuration |
+| `Dockerfile` | Image for the Django application |
+| `docker-entrypoint.sh` | Runs migrations and `collectstatic` before starting Gunicorn |
+| `docker-compose.yml` | All services and how they are connected |
