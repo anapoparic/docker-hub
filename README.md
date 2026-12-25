@@ -161,7 +161,7 @@ PostgreSQL with the `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POS
 
 ## Continuous integration
 
-`.github/workflows/pr-develop.yml` runs on every pull request to `develop` and after each merge into it:
+`.github/workflows/pr-develop.yml` runs on every pull request to `develop` or `main` and after each merge into `develop`:
 
 1. **Lint**: ruff and black
 2. **Tests**: all unit and integration tests (`python manage.py test`) against PostgreSQL and Redis services, with a migration check and a coverage report (shown in the run summary and uploaded as an artifact)
@@ -169,6 +169,15 @@ PostgreSQL with the `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POS
 
 Lint and Docker build run in parallel; Tests start after lint passes.
 A pull request can be merged only when all checks pass.
+
+## Deployment
+
+`.github/workflows/deploy-main.yml` runs after each merge into `main` (it can also be started by hand from the Actions tab):
+
+1. **Tests**: the same tests as in CI
+2. **Build and push**: builds the Docker image and pushes it to Docker Hub as `<user>/docker-hub:latest` and `<user>/docker-hub:<commit SHA>`
+
+The image is pushed only if the tests pass. The workflow needs the repository variable `DOCKERHUB_USERNAME` and the secret `DOCKERHUB_TOKEN` (a Docker Hub access token with read and write access).
 
 ## Environment variables
 

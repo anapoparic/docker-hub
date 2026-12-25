@@ -1,11 +1,11 @@
 name: CI
 
-# Runs on every pull request to develop (opened, updated with new commits, reopened)
+# Runs on every pull request to develop or main (opened, updated with new commits, reopened)
 # and on develop itself after each merge.
 # A failing run blocks the merge once branch protection requires these checks.
 on:
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
   push:
     branches: [develop]
 
