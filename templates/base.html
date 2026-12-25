@@ -11,6 +11,9 @@
         <a href="{% url 'home' %}">Docker Hub</a>
         <nav>
             {% if user.is_authenticated %}
+                {% if user.role == 'USER' %}
+                    <a href="{% url 'repositories:create' %}">Create repository</a>
+                {% endif %}
                 <span>{{ user.username }}</span>
                 <form method="post" action="{% url 'accounts:logout' %}">
                     {% csrf_token %}
@@ -23,6 +26,13 @@
         </nav>
     </header>
     <main>
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 </body>
