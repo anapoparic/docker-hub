@@ -56,6 +56,26 @@ class LoginLogoutTests(TestCase):
                 self.assertRedirects(response, reverse('home'))
                 self.assert_logged_in_as(self.user)
 
+    def test_login_with_two_users_differing_only_in_case(self):
+        # Registration blocks this, but e.g. renaming a user in /admin/ does not.
+        upper_user = User.objects.create_user(
+            username='Ana', email='ana2@example.com', password='Other-pass-456'
+        )
+
+        response = self.login('Ana', 'Other-pass-456')
+        self.assertRedirects(response, reverse('home'))
+        self.assert_logged_in_as(upper_user)
+
+        self.client.logout()
+        response = self.login('ana', self.password)
+        self.assertRedirects(response, reverse('home'))
+        self.assert_logged_in_as(self.user)
+
+        self.client.logout()
+        response = self.login('ANA', self.password)
+        self.assertEqual(response.status_code, 200)
+        self.assert_not_logged_in()
+
     def test_wrong_password_is_rejected(self):
         response = self.login('ana', 'Wrong-pass-123')
 
