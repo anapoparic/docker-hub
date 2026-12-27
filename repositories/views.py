@@ -3,8 +3,6 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
 
-from accounts.models import Role
-
 from .forms import RepositoryForm
 
 
@@ -15,7 +13,7 @@ class RepositoryCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
 
     def test_func(self):
         # Regular users create their own repositories; admins create official ones
-        return self.request.user.role == Role.USER
+        return not self.request.user.is_admin()
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

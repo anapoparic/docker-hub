@@ -88,3 +88,7 @@ class RepositoryModelTests(TestCase):
         Repository.objects.create(owner=self.mika, name='api')
         self.ana.delete()
         self.assertEqual(list(Repository.objects.values_list('name', flat=True)), ['api'])
+
+    def test_official_repository_must_be_public(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Repository.objects.create(name='nginx', is_official=True, visibility=Visibility.PRIVATE)

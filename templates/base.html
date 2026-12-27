@@ -11,7 +11,7 @@
         <a href="{% url 'home' %}">Docker Hub</a>
         <nav>
             {% if user.is_authenticated %}
-                {% if user.role == 'USER' %}
+                {% if not user.is_admin %}
                     <a href="{% url 'repositories:create' %}">Create repository</a>
                 {% endif %}
                 <span>{{ user.username }}</span>

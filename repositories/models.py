@@ -56,6 +56,11 @@ class Repository(models.Model):
                 | Q(is_official=False, owner__isnull=False),
                 name='official_repository_has_no_owner',
             ),
+            # Official repositories are always public, like Docker Official Images.
+            models.CheckConstraint(
+                condition=Q(is_official=False) | Q(visibility=Visibility.PUBLIC),
+                name='official_repository_is_public',
+            ),
         ]
 
     def __str__(self):

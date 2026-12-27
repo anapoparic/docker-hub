@@ -103,3 +103,7 @@ class RepositoryCreateViewTests(TestCase):
         response = self.client.post(self.url, {'name': 'web'})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Repository.objects.exists())
+
+    def test_name_is_saved_in_lowercase(self):
+        self.post(name='Web')
+        self.assertEqual(Repository.objects.get().name, 'web')
