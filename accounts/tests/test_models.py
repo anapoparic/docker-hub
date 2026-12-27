@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
@@ -80,3 +81,11 @@ class ChangePasswordMethodTests(TestCase):
         self.assertTrue(user.check_password('NewPassword123!'))
         self.assertFalse(user.check_password('Old123!'))
         self.assertFalse(user.must_change_password)
+
+
+class UsernameRuleTests(TestCase):
+    def test_username_must_be_valid_docker_name(self):
+        user = User(username='AnaP', email='anap@example.com')
+        user.set_unusable_password()
+        with self.assertRaises(ValidationError):
+            user.full_clean()
