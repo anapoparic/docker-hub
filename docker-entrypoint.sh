@@ -1,6 +1,9 @@
 #!/bin/sh
 set -e
 
+echo "Creating registry token keys if needed..."
+python manage.py generate_registry_keys
+
 echo "Applying database migrations..."
 python manage.py migrate --noinput
 
