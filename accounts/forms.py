@@ -15,3 +15,7 @@ class RegistrationForm(UserCreationForm):
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('A user with that email already exists.')
         return email
+
+    def clean_username(self):
+        self.cleaned_data['username'] = self.cleaned_data['username'].lower()
+        return super().clean_username()
