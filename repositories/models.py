@@ -1,20 +1,15 @@
 import uuid
 
 from django.conf import settings
-from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
+
+from accounts.validators import docker_name_validator
 
 
 class Visibility(models.TextChoices):
     PUBLIC = 'PUBLIC', 'Public'
     PRIVATE = 'PRIVATE', 'Private'
-
-
-repository_name_validator = RegexValidator(
-    regex=r'^[a-z0-9]+(?:[._-][a-z0-9]+)*$',
-    message='Use lower case letters, digits and the separators ._- (not at the start or end).',
-)
 
 
 class Repository(models.Model):
@@ -26,7 +21,7 @@ class Repository(models.Model):
         blank=True,
         related_name='repositories',
     )
-    name = models.CharField(max_length=255, validators=[repository_name_validator])
+    name = models.CharField(max_length=255, validators=[docker_name_validator])
     description = models.CharField(max_length=100, blank=True)
     visibility = models.CharField(
         max_length=10, choices=Visibility.choices, default=Visibility.PUBLIC

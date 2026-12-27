@@ -95,3 +95,25 @@ class RegistrationViewTests(TestCase):
         response = self.client.post(self.url, self.valid_data(username='ANA'))
         self.assertContains(response, 'A user with that username already exists.')
         self.assertEqual(User.objects.count(), 1)
+
+    def test_username_is_saved_in_lowercase(self):
+        response = self.client.post(self.url, self.valid_data(username='AnaP'))
+        self.assertRedirects(response, reverse('home'))
+        self.assertTrue(User.objects.filter(username='anap').exists())
+
+    def test_usernames_valid_in_docker_names_are_accepted(self):
+        for i, username in enumerate(('ana.p', 'ana_p', 'ana-p', 'ana2')):
+            with self.subTest(username=username):
+                self.client.logout()
+                self.client.post(
+                    self.url, self.valid_data(username=username, email=f'user{i}@example.com')
+                )
+                self.assertTrue(User.objects.filter(username=username).exists())
+
+    def test_usernames_invalid_in_docker_names_are_rejected(self):
+        for username in ('ana@x', 'ana+1', 'ana p', 'ana_č', '-ana', 'ana-', 'ana..p'):
+            with self.subTest(username=username):
+                response = self.client.post(self.url, self.valid_data(username=username))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'Use lower case letters')
+                self.assertFalse(User.objects.exists())
