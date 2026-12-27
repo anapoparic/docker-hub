@@ -52,7 +52,7 @@ header nav form {
 .repo-detail__header h1 {
     margin: 0;
     font-size: 28px;
-    word-break: break-all;
+    overflow-wrap: anywhere;
 }
 
 .repo-detail__description {
@@ -96,7 +96,7 @@ header nav form {
     border-radius: 6px;
     font-size: 13px;
     white-space: pre-wrap;
-    word-break: break-all;
+    overflow-wrap: anywhere;
 }
 
 .repo-detail__info {

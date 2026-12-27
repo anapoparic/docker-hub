@@ -27,12 +27,20 @@ class RepositoryCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
         return response
 
 
-class RepositoryListView(LoginRequiredMixin, ListView):
+class RepositoryListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
     template_name = 'repositories/repository_list.html'
     context_object_name = 'repositories'
 
     def get_queryset(self):
-        return Repository.objects.filter(owner=self.request.user).order_by('-updated_at')
+        return (
+            Repository.objects.filter(owner=self.request.user)
+            .select_related('owner')
+            .order_by('-updated_at')
+        )
+
+    def test_func(self):
+        # Admins don't have their own repositories; they manage official ones.
+        return not self.request.user.is_admin()
 
 
 class RepositoryDetailView(DetailView):

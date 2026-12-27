@@ -78,5 +78,6 @@ class Repository(models.Model):
         return user.is_authenticated and self.owner_id == user.pk
 
     def get_absolute_url(self):
-        # Official repositories get their own page
+        if self.is_official:
+            raise NotImplementedError('Official repositories will get their own page')
         return reverse('repositories:detail', args=[self.owner.username, self.name])
