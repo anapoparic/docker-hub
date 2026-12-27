@@ -4,6 +4,8 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models import Q
 
+from .validators import docker_name_validator
+
 
 class Role(models.TextChoices):
     SUPERADMIN = 'SUPERADMIN', 'Superadmin'
@@ -19,6 +21,16 @@ class Badge(models.TextChoices):
 
 class User(AbstractUser):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    username = models.CharField(
+        'username',
+        max_length=150,
+        unique=True,
+        validators=[docker_name_validator],
+        help_text=(
+            'Lowercase letters, digits and . _ - (e.g. ana-p). Used in your repository names.'
+        ),
+        error_messages={'unique': 'A user with that username already exists.'},
+    )
     email = models.EmailField('email address', unique=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.USER)
     badge = models.CharField(max_length=20, choices=Badge.choices, default=Badge.NONE)
