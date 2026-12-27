@@ -57,7 +57,7 @@ class RepositoryCreateViewTests(TestCase):
             {'name': 'web', 'description': 'My web app', 'visibility': Visibility.PRIVATE},
             follow=True,
         )
-        self.assertRedirects(response, reverse('home'))
+        self.assertRedirects(response, reverse('repositories:detail', args=['ana', 'web']))
         self.assertContains(response, 'Repository ana/web was created.')
         repo = Repository.objects.get()
         self.assertEqual(repo.owner, self.user)

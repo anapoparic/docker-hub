@@ -5,5 +5,7 @@ from . import views
 app_name = 'repositories'
 
 urlpatterns = [
+    path('', views.RepositoryListView.as_view(), name='list'),
     path('new/', views.RepositoryCreateView.as_view(), name='create'),
+    path('<str:username>/<str:name>/', views.RepositoryDetailView.as_view(), name='detail'),
 ]

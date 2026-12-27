@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
+from django.urls import reverse
 
 
 class Visibility(models.TextChoices):
@@ -75,3 +76,7 @@ class Repository(models.Model):
         if self.visibility == Visibility.PUBLIC:
             return True
         return user.is_authenticated and self.owner_id == user.pk
+
+    def get_absolute_url(self):
+        # Official repositories get their own page
+        return reverse('repositories:detail', args=[self.owner.username, self.name])

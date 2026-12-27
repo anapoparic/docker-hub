@@ -1,15 +1,16 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.urls import reverse_lazy
-from django.views.generic import CreateView
+from django.http import Http404
+from django.shortcuts import get_object_or_404
+from django.views.generic import CreateView, DetailView, ListView
 
 from .forms import RepositoryForm
+from .models import Repository
 
 
 class RepositoryCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     form_class = RepositoryForm
     template_name = 'repositories/repository_form.html'
-    success_url = reverse_lazy('home')
 
     def test_func(self):
         # Regular users create their own repositories; admins create official ones
@@ -24,3 +25,27 @@ class RepositoryCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
         response = super().form_valid(form)
         messages.success(self.request, f'Repository {self.object.full_name()} was created.')
         return response
+
+
+class RepositoryListView(LoginRequiredMixin, ListView):
+    template_name = 'repositories/repository_list.html'
+    context_object_name = 'repositories'
+
+    def get_queryset(self):
+        return Repository.objects.filter(owner=self.request.user).order_by('-updated_at')
+
+
+class RepositoryDetailView(DetailView):
+    template_name = 'repositories/repository_detail.html'
+    context_object_name = 'repository'
+
+    def get_object(self, queryset=None):
+        repository = get_object_or_404(
+            Repository.objects.select_related('owner'),
+            owner__username=self.kwargs['username'],
+            name=self.kwargs['name'],
+            is_official=False,
+        )
+        if not repository.is_visible_to(self.request.user):
+            raise Http404
+        return repository
