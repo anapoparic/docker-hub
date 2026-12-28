@@ -46,6 +46,7 @@ INSTALLED_APPS = [
 AUTH_USER_MODEL = 'accounts.User'
 
 MIDDLEWARE = [
+    'config.middleware.RequestLoggingMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -186,6 +187,8 @@ LOGGING = {
         'django': {'handlers': [], 'level': 'INFO'},
         # Every request is logged by our middleware; Django adds only 5xx errors with a traceback
         'django.request': {'level': 'ERROR'},
+        # The development server's own request lines (runserver only): console, not the file
+        'django.server': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
     },
 }
 
