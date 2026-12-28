@@ -42,6 +42,7 @@ services:
     volumes:
       - static_volume:/app/staticfiles
       - ./secrets:/app/secrets
+      - app_logs:/app/logs
     expose:
       - "8000"
     depends_on:
@@ -84,3 +85,4 @@ volumes:
   postgres_data:
   static_volume:
   registry_data:
+  app_logs:

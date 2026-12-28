@@ -188,6 +188,9 @@ The image is pushed only if the tests pass. The workflow needs the repository va
 | `ALLOWED_HOSTS` | Comma-separated list of allowed hosts |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | PostgreSQL database, user and password |
 | `REDIS_PASSWORD` | Redis password |
+| `SUPERADMIN_USERNAME`, `SUPERADMIN_EMAIL` | Username and email of the superadmin created on the first start (default: `admin`, `admin@localhost`) |
+| `LOG_LEVEL` | Lowest level that is logged: `DEBUG`, `INFO` (default), `WARNING`, `ERROR` |
+| `LOG_DIR` | Folder for `app.log` (default: `logs/` in the project) |
 
 `POSTGRES_HOST`, `POSTGRES_PORT` and `REDIS_URL` are set by `docker-compose.yml`.
 When `POSTGRES_HOST` is not set, the project uses SQLite. When `REDIS_URL` is not set, it uses a local memory cache.
@@ -196,7 +199,7 @@ When `POSTGRES_HOST` is not set, the project uses SQLite. When `REDIS_URL` is no
 
 | Path | Purpose |
 |---|---|
-| `config/` | Project settings and main URL configuration |
+| `config/` | Project settings, main URL configuration, logging (JSON formatter, request logging middleware) |
 | `accounts/` | Users, roles, authentication, system setup |
 | `repositories/` | Repositories, tags, search (Explore) |
 | `templates/` | Shared HTML templates |
