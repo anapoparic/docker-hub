@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -153,6 +154,44 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Logging: JSON lines to a file (shipped to Elasticsearch, #28), readable text to the console.
+LOG_DIR = Path(os.getenv('LOG_DIR', BASE_DIR / 'logs'))
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'json': {'()': 'config.log_formatters.JsonFormatter'},
+        'console': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'},
+    },
+    'handlers': {
+        'file': {
+            # Safe with several Gunicorn processes writing to the same file
+            'class': 'logging.handlers.WatchedFileHandler',
+            'filename': LOG_DIR / 'app.log',
+            'formatter': 'json',
+            'encoding': 'utf-8',
+        },
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'console'},
+        'null': {'class': 'logging.NullHandler'},
+    },
+    'root': {
+        'handlers': ['file', 'console'],
+        'level': os.getenv('LOG_LEVEL', 'INFO'),
+    },
+    'loggers': {
+        # Django's messages go to our handlers instead of its own console handler
+        'django': {'handlers': [], 'level': 'INFO'},
+        # Every request is logged by our middleware; Django adds only 5xx errors with a traceback
+        'django.request': {'level': 'ERROR'},
+    },
+}
+
+# Tests check logs with assertLogs, so they don't write to the file or fill the console
+if sys.argv[1:2] == ['test']:
+    LOGGING['root']['handlers'] = ['null']
 
 # Authentication
 AUTHENTICATION_BACKENDS = ['accounts.backends.CaseInsensitiveModelBackend']
