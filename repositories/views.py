@@ -1,20 +1,17 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.views.generic import CreateView, DetailView, ListView
+
+from accounts.permissions import RegularUserRequiredMixin
 
 from .forms import RepositoryForm
 from .models import Repository
 
 
-class RepositoryCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
+class RepositoryCreateView(RegularUserRequiredMixin, CreateView):
     form_class = RepositoryForm
     template_name = 'repositories/repository_form.html'
-
-    def test_func(self):
-        # Regular users create their own repositories; admins create official ones
-        return not self.request.user.is_admin()
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -27,7 +24,7 @@ class RepositoryCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
         return response
 
 
-class RepositoryListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
+class RepositoryListView(RegularUserRequiredMixin, ListView):
     template_name = 'repositories/repository_list.html'
     context_object_name = 'repositories'
 
@@ -37,10 +34,6 @@ class RepositoryListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
             .select_related('owner')
             .order_by('-updated_at')
         )
-
-    def test_func(self):
-        # Admins don't have their own repositories; they manage official ones.
-        return not self.request.user.is_admin()
 
 
 class RepositoryDetailView(DetailView):
