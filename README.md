@@ -159,6 +159,16 @@ each app's `tests/` folder, in files named `test_*.py`.
 Locally the tests use SQLite. When `POSTGRES_HOST` is set (as in CI and Docker), Django uses
 PostgreSQL with the `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_PORT` variables.
 
+## Frontend
+
+Pages use [Bootstrap 5](https://getbootstrap.com/docs/5.3/). The files are in `static/vendor/bootstrap/`, so the site works without internet access.
+
+- New pages extend `base.html` and use Bootstrap classes (`card`, `btn`, `row`/`col-*` and so on).
+- Forms are rendered with [django-bootstrap5](https://django-bootstrap5.readthedocs.io/): `{% load django_bootstrap5 %}` and `{% bootstrap_form form %}`.
+- `static/css/style.css` holds only project-specific rules.
+
+Without `DEBUG`, static file names contain a content hash and are cached for a year. With `DEBUG=True` (local Docker), the browser checks for changes on every load, so Ctrl+F5 is not needed.
+
 ## Continuous integration
 
 `.github/workflows/pr-develop.yml` runs on every pull request to `develop` or `main` and after each merge into `develop`:
@@ -200,7 +210,7 @@ When `POSTGRES_HOST` is not set, the project uses SQLite. When `REDIS_URL` is no
 | `accounts/` | Users, roles, authentication, system setup |
 | `repositories/` | Repositories, tags, search (Explore) |
 | `templates/` | Shared HTML templates |
-| `static/` | Shared CSS, JavaScript and images |
+| `static/` | Shared CSS, JavaScript and images, Bootstrap in `static/vendor/` |
 | `nginx/` | nginx configuration |
 | `Dockerfile` | Image for the Django application |
 | `docker-entrypoint.sh` | Runs migrations and `collectstatic` before starting Gunicorn |

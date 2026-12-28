@@ -3,20 +3,26 @@
 {% block title %}My repositories · Docker Hub{% endblock %}
 
 {% block content %}
-<h1>My repositories</h1>
-<p><a href="{% url 'repositories:create' %}">Create repository</a></p>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">My repositories</h1>
+    <a class="btn btn-primary" href="{% url 'repositories:create' %}">Create repository</a>
+</div>
 
 {% if repositories %}
-    <ul>
+    <div class="list-group shadow-sm">
         {% for repo in repositories %}
-            <li>
-                <a href="{{ repo.get_absolute_url }}">{{ repo.full_name }}</a>
-                ({{ repo.get_visibility_display }})
-                {% if repo.description %}: {{ repo.description }}{% endif %}
-            </li>
+            <a class="list-group-item list-group-item-action py-3" href="{{ repo.get_absolute_url }}">
+                <div class="d-flex justify-content-between align-items-center gap-3">
+                    <span class="fw-semibold text-break">{{ repo.full_name }}</span>
+                    {% include 'repositories/_visibility_badge.html' with repository=repo %}
+                </div>
+                {% if repo.description %}
+                    <div class="text-body-secondary small mt-1">{{ repo.description }}</div>
+                {% endif %}
+            </a>
         {% endfor %}
-    </ul>
+    </div>
 {% else %}
-    <p>You don't have any repositories yet.</p>
+    <div class="card card-body text-body-secondary">You don't have any repositories yet.</div>
 {% endif %}
 {% endblock %}
