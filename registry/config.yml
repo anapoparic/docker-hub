@@ -1,0 +1,34 @@
+# Configuration of the Distribution registry (mounted into the registry container).
+# https://distribution.github.io/distribution/about/configuration/
+version: 0.1
+
+log:
+  fields:
+    service: registry
+
+storage:
+  filesystem:
+    rootdirectory: /var/lib/registry
+  # Allows deleting images through the registry API (deleting tags and repositories)
+  delete:
+    enabled: true
+  cache:
+    blobdescriptor: inmemory
+
+http:
+  addr: :5000
+  headers:
+    X-Content-Type-Options: [nosniff]
+  # Health endpoint for the Docker healthcheck, because /v2/ now requires a token.
+  # Only reachable inside the registry container.
+  debug:
+    addr: 127.0.0.1:5001
+
+# Every request needs a token signed by Django. Without one, the registry answers 401
+# and tells the Docker client to get a token from the realm.
+auth:
+  token:
+    realm: http://localhost/token/
+    service: docker-hub-registry
+    issuer: docker-hub-token-server
+    rootcertbundle: /certs/registry_token.crt

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'repositories',
+    'registry_auth',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -166,6 +167,16 @@ SUPERADMIN_EMAIL = os.getenv('SUPERADMIN_EMAIL', 'admin@localhost')
 SUPERADMIN_PASSWORD_FILE = Path(
     os.getenv('SUPERADMIN_PASSWORD_FILE', BASE_DIR / 'secrets' / 'superadmin_password.txt')
 )
+
+# Token server for docker login/push/pull. Issuer and service must match registry/config.yml.
+REGISTRY_TOKEN_ISSUER = 'docker-hub-token-server'
+REGISTRY_TOKEN_SERVICE = 'docker-hub-registry'
+REGISTRY_TOKEN_EXPIRATION = 300  # seconds
+REGISTRY_TOKEN_KEYS_DIR = Path(
+    os.getenv('REGISTRY_TOKEN_KEYS_DIR', BASE_DIR / 'secrets' / 'registry')
+)
+REGISTRY_TOKEN_PRIVATE_KEY_FILE = REGISTRY_TOKEN_KEYS_DIR / 'registry_token.key'
+REGISTRY_TOKEN_CERTIFICATE_FILE = REGISTRY_TOKEN_KEYS_DIR / 'registry_token.crt'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
