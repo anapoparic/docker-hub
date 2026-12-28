@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.http import Http404
@@ -6,6 +8,8 @@ from django.views.generic import CreateView, DetailView, ListView
 
 from .forms import RepositoryForm
 from .models import Repository
+
+logger = logging.getLogger(__name__)
 
 
 class RepositoryCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
@@ -23,7 +27,17 @@ class RepositoryCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, f'Repository {self.object.full_name()} was created.')
+        full_name = self.object.full_name()
+        messages.success(self.request, f'Repository {full_name} was created.')
+        logger.info(
+            'Repository %s created',
+            full_name,
+            extra={
+                'user': self.request.user.username,
+                'repository': full_name,
+                'visibility': self.object.visibility,
+            },
+        )
         return response
 
 

@@ -107,3 +107,12 @@ class RepositoryCreateViewTests(TestCase):
     def test_name_is_saved_in_lowercase(self):
         self.post(name='Web')
         self.assertEqual(Repository.objects.get().name, 'web')
+
+    def test_created_repository_is_logged(self):
+        with self.assertLogs('repositories', level='INFO') as logs:
+            self.post(visibility=Visibility.PRIVATE)
+
+        record = logs.records[0]
+        self.assertEqual(record.getMessage(), 'Repository ana/web created')
+        self.assertEqual(record.repository, 'ana/web')
+        self.assertEqual(record.visibility, Visibility.PRIVATE)
