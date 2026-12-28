@@ -76,3 +76,35 @@ class Repository(models.Model):
         if self.is_official:
             raise NotImplementedError('Official repositories will get their own page')
         return reverse('repositories:detail', args=[self.owner.username, self.name])
+
+
+class Tag(models.Model):
+    """An image tag. Created only by `docker push`, through a registry notification."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    repository = models.ForeignKey(Repository, on_delete=models.CASCADE, related_name='tags')
+    name = models.CharField(max_length=128)
+    digest = models.CharField(max_length=100)
+    size_bytes = models.PositiveBigIntegerField(null=True, blank=True)
+    os = models.CharField(max_length=50, blank=True)
+    architecture = models.CharField(max_length=50, blank=True)
+    pushed_at = models.DateTimeField()
+    pushed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='pushed_tags',
+    )
+
+    class Meta:
+        ordering = ['-pushed_at']
+        constraints = [
+            # Pushing the same tag again updates it instead of adding a second one
+            models.UniqueConstraint(
+                fields=['repository', 'name'], name='unique_tag_per_repository'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.repository.full_name()}:{self.name}'
