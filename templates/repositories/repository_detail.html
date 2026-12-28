@@ -21,9 +21,33 @@
         <section class="repo-detail__main">
             <h2>Tags</h2>
             <div class="repo-detail__card">
-                <p class="repo-detail__muted">
-                    No tags yet. Tags are added with <code>docker push</code>.
-                </p>
+                {% if tags %}
+                    <table class="repo-detail__tags">
+                        <thead>
+                            <tr>
+                                <th>Tag</th>
+                                <th>Digest</th>
+                                <th>Pushed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tag in tags %}
+                                <tr>
+                                    <td><code>{{ tag.name }}</code></td>
+                                    <td><code title="{{ tag.digest }}">{{ tag.digest|slice:":19" }}</code></td>
+                                    <td>
+                                        {{ tag.pushed_at|date:"d.m.Y. H:i" }}
+                                        {% if tag.pushed_by %}by {{ tag.pushed_by.username }}{% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="repo-detail__muted">
+                        No tags yet. Tags are added with <code>docker push</code>.
+                    </p>
+                {% endif %}
             </div>
         </section>
 

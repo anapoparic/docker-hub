@@ -70,6 +70,12 @@ class RepositoryDetailView(DetailView):
             raise Http404
         return repository
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Newest first (Tag.Meta.ordering); pushed_by in the same query
+        context['tags'] = self.object.tags.select_related('pushed_by')
+        return context
+
 
 # The registry isn't a browser and has no CSRF token.
 # nginx blocks this URL from outside; only the registry calls it, directly on web:8000.
