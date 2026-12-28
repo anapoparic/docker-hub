@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}My repositories · Docker Hub{% endblock %}
+
+{% block content %}
+<h1>My repositories</h1>
+<p><a href="{% url 'repositories:create' %}">Create repository</a></p>
+
+{% if repositories %}
+    <ul>
+        {% for repo in repositories %}
+            <li>
+                <a href="{{ repo.get_absolute_url }}">{{ repo.full_name }}</a>
+                ({{ repo.get_visibility_display }})
+                {% if repo.description %}: {{ repo.description }}{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>You don't have any repositories yet.</p>
+{% endif %}
+{% endblock %}

@@ -12,6 +12,7 @@
         <nav>
             {% if user.is_authenticated %}
                 {% if not user.is_admin %}
+                    <a href="{% url 'repositories:list' %}">My repositories</a>
                     <a href="{% url 'repositories:create' %}">Create repository</a>
                 {% endif %}
                 <span>{{ user.username }}</span>

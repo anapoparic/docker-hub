@@ -3,6 +3,7 @@ import uuid
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.urls import reverse
 
 from accounts.validators import docker_name_validator
 
@@ -70,3 +71,8 @@ class Repository(models.Model):
         if self.visibility == Visibility.PUBLIC:
             return True
         return user.is_authenticated and self.owner_id == user.pk
+
+    def get_absolute_url(self):
+        if self.is_official:
+            raise NotImplementedError('Official repositories will get their own page')
+        return reverse('repositories:detail', args=[self.owner.username, self.name])

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ repository.full_name }} · Docker Hub{% endblock %}
+
+{% block content %}
+<article class="repo-detail">
+    <div class="repo-detail__header">
+        <h1>{{ repository.full_name }}</h1>
+        <span class="badge badge--{{ repository.visibility|lower }}">
+            {{ repository.get_visibility_display }}
+        </span>
+    </div>
+
+    {% if repository.description %}
+        <p class="repo-detail__description">{{ repository.description }}</p>
+    {% else %}
+        <p class="repo-detail__description repo-detail__muted">No description.</p>
+    {% endif %}
+
+    <div class="repo-detail__layout">
+        <section class="repo-detail__main">
+            <h2>Tags</h2>
+            <div class="repo-detail__card">
+                <p class="repo-detail__muted">
+                    No tags yet. Tags are added with <code>docker push</code>.
+                </p>
+            </div>
+        </section>
+
+        <aside class="repo-detail__side">
+            <div class="repo-detail__card">
+                <h2>Docker pull command</h2>
+                <pre class="repo-detail__command"><code>docker pull {{ request.get_host }}/{{ repository.full_name }}</code></pre>
+            </div>
+
+            <div class="repo-detail__card">
+                <h2>About</h2>
+                <dl class="repo-detail__info">
+                    <dt>Owner</dt>
+                    <dd>{{ repository.owner.username }}</dd>
+                    <dt>Visibility</dt>
+                    <dd>{{ repository.get_visibility_display }}</dd>
+                    <dt>Created</dt>
+                    <dd>{{ repository.created_at|date:"d.m.Y. H:i" }}</dd>
+                    <dt>Last updated</dt>
+                    <dd>{{ repository.updated_at|date:"d.m.Y. H:i" }}</dd>
+                </dl>
+            </div>
+        </aside>
+    </div>
+</article>
+{% endblock %}
