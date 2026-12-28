@@ -4,7 +4,7 @@ from pathlib import Path
 
 import jwt
 from cryptography import x509
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import Role, User
@@ -106,8 +106,11 @@ class TokenViewTests(TestCase):
     def test_unknown_service_returns_400(self):
         self.assertEqual(self.get_token(service='other').status_code, 400)
 
-    def test_post_is_not_allowed(self):
-        self.assertEqual(self.client.post(self.url).status_code, 405)
+    def test_post_returns_405_not_csrf_403(self):
+        # The Docker client falls back to GET on 405, but not on 403
+        client = Client(enforce_csrf_checks=True)
+        response = client.post(self.url, {'grant_type': 'password', 'username': 'ana'})
+        self.assertEqual(response.status_code, 405)
 
     # push and pull
 

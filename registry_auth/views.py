@@ -10,6 +10,7 @@ from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import AnonymousUser
 from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET
 
 from repositories.models import Repository
@@ -23,6 +24,9 @@ class InvalidCredentials(Exception):
     pass
 
 
+# Docker isn't a browser and doesn't use the session cookie, so there is no CSRF token.
+# A POST (OAuth form, sent by containerd) gets 405, and the client then retries with GET.
+@csrf_exempt
 @require_GET
 def token(request):
     if request.GET.get('service', settings.REGISTRY_TOKEN_SERVICE) != (

@@ -49,9 +49,10 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    # Healthy once the entrypoint has finished (keys created, migrations applied)
+    # Healthy once Gunicorn listens, which happens after the entrypoint has finished
+    # (keys created, migrations applied). Doesn't depend on any page or on ALLOWED_HOSTS.
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2)"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -71,7 +72,7 @@ services:
       web:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:5001/debug/health"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5001/debug/health"]
       interval: 5s
       timeout: 3s
       retries: 5

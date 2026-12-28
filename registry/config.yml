@@ -19,9 +19,10 @@ http:
   addr: :5000
   headers:
     X-Content-Type-Options: [nosniff]
-  # Health endpoint for the Docker healthcheck, because /v2/ now requires a token
+  # Health endpoint for the Docker healthcheck, because /v2/ now requires a token.
+  # Only reachable inside the registry container.
   debug:
-    addr: :5001
+    addr: 127.0.0.1:5001
 
 # Every request needs a token signed by Django. Without one, the registry answers 401
 # and tells the Docker client to get a token from the realm.

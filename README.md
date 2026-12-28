@@ -212,9 +212,11 @@ When `POSTGRES_HOST` is not set, the project uses SQLite. When `REDIS_URL` is no
 | `config/` | Project settings and main URL configuration |
 | `accounts/` | Users, roles, authentication, system setup |
 | `repositories/` | Repositories, tags, search (Explore) |
+| `registry_auth/` | Token server for `docker login`, push and pull, and its signing keys |
 | `templates/` | Shared HTML templates |
 | `static/` | Shared CSS, JavaScript and images |
 | `nginx/` | nginx configuration |
+| `registry/` | Registry configuration (`config.yml`) |
 | `Dockerfile` | Image for the Django application |
-| `docker-entrypoint.sh` | Runs migrations and `collectstatic` before starting Gunicorn |
+| `docker-entrypoint.sh` | Creates the registry keys, runs migrations and `collectstatic` before starting Gunicorn |
 | `docker-compose.yml` | All services and how they are connected |
