@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -38,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_bootstrap5',
     'accounts',
     'repositories',
     'registry_auth',
@@ -72,6 +74,11 @@ TEMPLATES = [
         },
     },
 ]
+
+BOOTSTRAP5 = {
+    'set_placeholder': False,
+    'field_renderers': {'default': 'config.bootstrap.InvalidOnlyFieldRenderer'},
+}
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
@@ -150,6 +157,18 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
+
+# Adds a content hash to static file names (without DEBUG). Tests run without collectstatic.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {
+        'BACKEND': (
+            'django.contrib.staticfiles.storage.StaticFilesStorage'
+            if sys.argv[1:2] == ['test']
+            else 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
+        )
+    },
+}
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
