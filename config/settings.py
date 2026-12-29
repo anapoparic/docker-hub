@@ -53,6 +53,7 @@ INSTALLED_APPS = [
 AUTH_USER_MODEL = 'accounts.User'
 
 MIDDLEWARE = [
+    'config.middleware.RequestLoggingMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -179,6 +180,51 @@ STORAGES = {
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+TESTING = sys.argv[1:2] == ['test']
+
+# Logging: JSON lines to a file (shipped to Elasticsearch, #28), readable text to the console.
+LOG_DIR = Path(os.getenv('LOG_DIR', BASE_DIR / 'logs'))
+if not TESTING:
+    # Tests don't write logs, so they don't need the folder
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'json': {'()': 'config.log_formatters.JsonFormatter'},
+        'console': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'},
+    },
+    'handlers': {
+        'file': {
+            # Safe with several Gunicorn processes writing to the same file
+            'class': 'logging.handlers.WatchedFileHandler',
+            'filename': LOG_DIR / 'app.log',
+            'formatter': 'json',
+            'encoding': 'utf-8',
+            'delay': True,
+        },
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'console'},
+        'null': {'class': 'logging.NullHandler'},
+    },
+    'root': {
+        'handlers': ['file', 'console'],
+        'level': os.getenv('LOG_LEVEL', 'INFO'),
+    },
+    'loggers': {
+        # Django's messages go to our handlers instead of its own console handler
+        'django': {'handlers': [], 'level': 'INFO'},
+        # Every request is logged by our middleware; Django adds only 5xx errors with a traceback
+        'django.request': {'level': 'ERROR'},
+        # The development server's own request lines (runserver only): console, not the file
+        'django.server': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
+    },
+}
+
+# Tests check logs with assertLogs, so they don't write to the file or fill the console
+if sys.argv[1:2] == ['test']:
+    LOGGING['root']['handlers'] = ['null']
 
 # Authentication
 AUTHENTICATION_BACKENDS = ['accounts.backends.CaseInsensitiveModelBackend']

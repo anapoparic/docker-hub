@@ -19,10 +19,13 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import TemplateView
 
+from repositories.views import registry_notifications
+
 urlpatterns = [
     path('', TemplateView.as_view(template_name='home.html'), name='home'),
     path('accounts/', include('accounts.urls')),
     path('admin/', admin.site.urls),
     path('repositories/', include('repositories.urls')),
     path('token/', include('registry_auth.urls')),
+    path('registry/notifications/', registry_notifications, name='registry_notifications'),
 ]

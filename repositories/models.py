@@ -13,6 +13,18 @@ class Visibility(models.TextChoices):
     PRIVATE = 'PRIVATE', 'Private'
 
 
+class RepositoryQuerySet(models.QuerySet):
+    def by_full_name(self, full_name):
+        """'ana/web' is a user's repository, 'nginx' an official one. None if there is none."""
+        namespace, _, name = full_name.rpartition('/')
+        repositories = self.select_related('owner')
+        if not namespace:
+            return repositories.filter(is_official=True, name=name).first()
+        if '/' in namespace:
+            return None
+        return repositories.filter(is_official=False, owner__username=namespace, name=name).first()
+
+
 class Repository(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(
@@ -30,6 +42,8 @@ class Repository(models.Model):
     is_official = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = RepositoryQuerySet.as_manager()
 
     class Meta:
         verbose_name_plural = 'repositories'
@@ -76,3 +90,35 @@ class Repository(models.Model):
         if self.is_official:
             raise NotImplementedError('Official repositories will get their own page')
         return reverse('repositories:detail', args=[self.owner.username, self.name])
+
+
+class Tag(models.Model):
+    """An image tag. Created only by `docker push`, through a registry notification."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    repository = models.ForeignKey(Repository, on_delete=models.CASCADE, related_name='tags')
+    name = models.CharField(max_length=128)
+    digest = models.CharField(max_length=100)
+    size_bytes = models.PositiveBigIntegerField(null=True, blank=True)
+    os = models.CharField(max_length=50, blank=True)
+    architecture = models.CharField(max_length=50, blank=True)
+    pushed_at = models.DateTimeField()
+    pushed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='pushed_tags',
+    )
+
+    class Meta:
+        ordering = ['-pushed_at']
+        constraints = [
+            # Pushing the same tag again updates it instead of adding a second one
+            models.UniqueConstraint(
+                fields=['repository', 'name'], name='unique_tag_per_repository'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.repository.full_name()}:{self.name}'
