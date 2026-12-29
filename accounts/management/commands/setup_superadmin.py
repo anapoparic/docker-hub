@@ -1,3 +1,4 @@
+import logging
 import secrets
 from pathlib import Path
 
@@ -6,6 +7,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from accounts.models import Role, User
+
+logger = logging.getLogger(__name__)
 
 
 class Command(BaseCommand):
@@ -49,6 +52,8 @@ class Command(BaseCommand):
             password_file.parent.mkdir(parents=True, exist_ok=True)
             password_file.write_text(password + '\n')
             password_file.chmod(0o600)
+
+            logger.info('Superadmin %s created', username, extra={'user': username})
 
         # The password itself is never printed, because output ends up in logs.
         self.stdout.write(
