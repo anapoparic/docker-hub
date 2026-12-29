@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.models import Role, User
+from accounts.models import User
 from repositories.models import Repository, Visibility
 
 
@@ -53,13 +53,6 @@ class RepositoryListViewTests(TestCase):
         self.client.force_login(self.ana)
         response = self.client.get(self.url)
         self.assertContains(response, "You don't have any repositories yet.")
-
-    def test_admin_gets_403(self):
-        admin = User.objects.create_user(
-            username='boss', email='boss@example.com', password='x', role=Role.ADMIN
-        )
-        self.client.force_login(admin)
-        self.assertEqual(self.client.get(self.url).status_code, 403)
 
 
 class RepositoryDetailViewTests(TestCase):
@@ -119,15 +112,14 @@ class RepositoryDetailViewTests(TestCase):
         response = self.client.get(self.detail_url('mika', 'web'))
         self.assertEqual(response.status_code, 404)
 
-    def test_official_repository_is_not_shown_here(self):
+    def test_official_repository_is_not_shown_under_a_user(self):
         Repository.objects.create(name='nginx', is_official=True)
-        response = self.client.get(self.detail_url('_', 'nginx'))
+        response = self.client.get(self.detail_url('ana', 'nginx'))
         self.assertEqual(response.status_code, 404)
 
     def test_get_absolute_url_points_to_details(self):
         self.assertEqual(self.public.get_absolute_url(), '/repositories/ana/web/')
 
-    def test_get_absolute_url_is_not_available_for_official_repositories_yet(self):
+    def test_get_absolute_url_of_official_repository(self):
         official = Repository.objects.create(name='nginx', is_official=True)
-        with self.assertRaises(NotImplementedError):
-            official.get_absolute_url()
+        self.assertEqual(official.get_absolute_url(), '/repositories/_/nginx/')

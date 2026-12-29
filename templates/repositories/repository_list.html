@@ -1,11 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}My repositories · Docker Hub{% endblock %}
+{% block title %}{% if user.is_admin %}Official repositories{% else %}My repositories{% endif %} · Docker Hub{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">My repositories</h1>
-    <a class="btn btn-primary" href="{% url 'repositories:create' %}">Create repository</a>
+    <h1 class="h3 mb-0">{% if user.is_admin %}Official repositories{% else %}My repositories{% endif %}</h1>
+    <a class="btn btn-primary" href="{% url 'repositories:create' %}">
+        {% if user.is_admin %}Create official repository{% else %}Create repository{% endif %}
+    </a>
 </div>
 
 {% if repositories %}
@@ -14,7 +16,10 @@
             <a class="list-group-item list-group-item-action py-3" href="{{ repo.get_absolute_url }}">
                 <div class="d-flex justify-content-between align-items-center gap-3">
                     <span class="fw-semibold text-break">{{ repo.full_name }}</span>
-                    {% include 'repositories/_visibility_badge.html' with repository=repo %}
+                    <span class="d-flex gap-2">
+                        {% include 'repositories/_visibility_badge.html' with repository=repo %}
+                        {% include 'repositories/_official_badge.html' with repository=repo %}
+                    </span>
                 </div>
                 {% if repo.description %}
                     <div class="text-body-secondary small mt-1">{{ repo.description }}</div>
@@ -23,6 +28,8 @@
         {% endfor %}
     </div>
 {% else %}
-    <div class="card card-body text-body-secondary">You don't have any repositories yet.</div>
+    <div class="card card-body text-body-secondary">
+        {% if user.is_admin %}There are no official repositories yet.{% else %}You don't have any repositories yet.{% endif %}
+    </div>
 {% endif %}
 {% endblock %}

@@ -33,21 +33,10 @@ class RepositoryCreateViewTests(TestCase):
         response = self.client.get(self.url)
         self.assertRedirects(response, f"{reverse('accounts:login')}?next={self.url}")
 
-    def test_admin_cannot_create_user_repository(self):
-        self.client.force_login(self.admin)
-        self.assertEqual(self.client.get(self.url).status_code, 403)
-        self.assertEqual(self.post().status_code, 403)
-        self.assertFalse(Repository.objects.exists())
-
     def test_page_renders_form(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'repositories/repository_form.html')
-
-    def test_header_link_is_shown_only_to_regular_users(self):
-        self.assertContains(self.client.get(reverse('home')), self.url)
-        self.client.force_login(self.admin)
-        self.assertNotContains(self.client.get(reverse('home')), self.url)
 
     # Creating
 
