@@ -17,9 +17,35 @@
 <div class="row g-4">
     <section class="col-lg-8">
         <h2 class="h5">Tags</h2>
-        <div class="card card-body text-body-secondary">
-            <p class="mb-0">No tags yet. Tags are added with <code>docker push</code>.</p>
-        </div>
+        {% if tags %}
+            <div class="card">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">Tag</th>
+                            <th>Digest</th>
+                            <th>Pushed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tag in tags %}
+                            <tr>
+                                <td class="ps-3"><code>{{ tag.name }}</code></td>
+                                <td><code title="{{ tag.digest }}">{{ tag.digest|slice:":19" }}</code></td>
+                                <td class="small">
+                                    {{ tag.pushed_at|date:"d.m.Y. H:i" }}
+                                    {% if tag.pushed_by %}by {{ tag.pushed_by.username }}{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card card-body text-body-secondary">
+                <p class="mb-0">No tags yet. Tags are added with <code>docker push</code>.</p>
+            </div>
+        {% endif %}
     </section>
 
     <aside class="col-lg-4">

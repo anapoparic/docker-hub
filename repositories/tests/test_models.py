@@ -92,3 +92,25 @@ class RepositoryModelTests(TestCase):
     def test_official_repository_must_be_public(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Repository.objects.create(name='nginx', is_official=True, visibility=Visibility.PRIVATE)
+
+
+class RepositoryByFullNameTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.ana = User.objects.create_user(username='ana', email='ana@example.com', password='x')
+        cls.user_repo = Repository.objects.create(owner=cls.ana, name='nginx')
+        cls.official = Repository.objects.create(name='nginx', is_official=True)
+
+    def test_user_repository_by_username_and_name(self):
+        self.assertEqual(Repository.objects.by_full_name('ana/nginx'), self.user_repo)
+
+    def test_name_without_username_is_official(self):
+        self.assertEqual(Repository.objects.by_full_name('nginx'), self.official)
+
+    def test_unknown_repository_is_none(self):
+        self.assertIsNone(Repository.objects.by_full_name('ana/missing'))
+        self.assertIsNone(Repository.objects.by_full_name('mika/nginx'))
+        self.assertIsNone(Repository.objects.by_full_name('redis'))
+
+    def test_more_than_one_slash_is_none(self):
+        self.assertIsNone(Repository.objects.by_full_name('library/ana/nginx'))
