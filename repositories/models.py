@@ -13,6 +13,18 @@ class Visibility(models.TextChoices):
     PRIVATE = 'PRIVATE', 'Private'
 
 
+class RepositoryQuerySet(models.QuerySet):
+    def by_full_name(self, full_name):
+        """'ana/web' is a user's repository, 'nginx' an official one. None if there is none."""
+        namespace, _, name = full_name.rpartition('/')
+        repositories = self.select_related('owner')
+        if not namespace:
+            return repositories.filter(is_official=True, name=name).first()
+        if '/' in namespace:
+            return None
+        return repositories.filter(is_official=False, owner__username=namespace, name=name).first()
+
+
 class Repository(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(
@@ -30,6 +42,8 @@ class Repository(models.Model):
     is_official = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = RepositoryQuerySet.as_manager()
 
     class Meta:
         verbose_name_plural = 'repositories'

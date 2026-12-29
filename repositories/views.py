@@ -12,7 +12,6 @@ from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DetailView, ListView
 
 from accounts.permissions import RegularUserRequiredMixin
-from registry_auth.views import find_repository
 
 from .forms import RepositoryForm
 from .models import Repository, Tag
@@ -95,7 +94,7 @@ def save_pushed_tag(event):
     if event.get('action') != 'push' or not target.get('tag'):
         return
 
-    repository = find_repository(target.get('repository', ''))
+    repository = Repository.objects.by_full_name(target.get('repository', ''))
     if repository is None:
         return
 
