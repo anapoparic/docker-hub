@@ -1,15 +1,24 @@
 {% extends 'base.html' %}
+{% load django_bootstrap5 %}
 
 {% block title %}Create repository · Docker Hub{% endblock %}
 
 {% block content %}
-<h1>Create repository</h1>
-<form method="post">
-    {% csrf_token %}
-    <p>
-        Namespace: <strong>{{ user.username }}</strong> / <em>repository name</em>
-    </p>
-    {{ form.as_p }}
-    <button type="submit">Create</button>
-</form>
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-4">Create repository</h1>
+                <form method="post">
+                    {% csrf_token %}
+                    {% bootstrap_form_errors form type="non_fields" %}
+                    {% bootstrap_field form.name addon_before=user.username|add:" /" %}
+                    {% bootstrap_field form.description %}
+                    {% bootstrap_field form.visibility %}
+                    {% bootstrap_button button_type="submit" content="Create" %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

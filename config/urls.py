@@ -24,4 +24,5 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('admin/', admin.site.urls),
     path('repositories/', include('repositories.urls')),
+    path('token/', include('registry_auth.urls')),
 ]

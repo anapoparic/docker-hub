@@ -1,0 +1,5 @@
+{% if repository.visibility == 'PRIVATE' %}
+    <span class="badge rounded-pill text-bg-warning">{{ repository.get_visibility_display }}</span>
+{% else %}
+    <span class="badge rounded-pill text-bg-success">{{ repository.get_visibility_display }}</span>
+{% endif %}
