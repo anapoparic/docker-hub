@@ -72,19 +72,32 @@ python manage.py changepassword admin                           # without Docker
 
 ### Container registry
 
-Images are pushed to and pulled from our own registry through nginx (`http://localhost/v2/`):
+Images are pushed to and pulled from our own registry through nginx (`http://localhost/v2/`).
+Log in with your account from the website, then push to a repository you created there:
 
 ```bash
+docker login localhost               # username and password from the website
 docker pull alpine
-docker tag alpine localhost/test/alpine
-docker push localhost/test/alpine
-docker pull localhost/test/alpine
-curl http://localhost/v2/_catalog     # lists the repositories in the registry
+docker tag alpine localhost/<username>/<repository>:1.0
+docker push localhost/<username>/<repository>:1.0
+docker pull localhost/<username>/<repository>:1.0
 ```
 
 Docker allows `localhost` without HTTPS, so no certificates are needed for local development.
 
-> The registry has no authentication yet, so anyone who can reach it can push and pull. It is meant for local development only until registry authentication is added.
+Who can do what:
+
+| | Public repository | Private repository |
+|---|---|---|
+| Owner | push, pull | push, pull |
+| Other users and anonymous | pull | nothing |
+
+- You can only push to a repository that already exists on the website.
+- Official repositories (`localhost/<name>`) can be pulled by everyone and pushed by admins.
+- Users who still have to change their password must do it on the website first.
+
+Docker gets a short-lived token (5 minutes) from `http://localhost/token/`, signed with the key in `secrets/registry/`.
+The `web` container creates the key on its first start. If you delete `secrets/registry/`, run `docker compose down` and `docker compose up -d`, so a new key is created and the registry uses it.
 
 ### Useful commands
 
@@ -159,6 +172,16 @@ each app's `tests/` folder, in files named `test_*.py`.
 Locally the tests use SQLite. When `POSTGRES_HOST` is set (as in CI and Docker), Django uses
 PostgreSQL with the `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_PORT` variables.
 
+## Frontend
+
+Pages use [Bootstrap 5](https://getbootstrap.com/docs/5.3/). The files are in `static/vendor/bootstrap/`, so the site works without internet access.
+
+- New pages extend `base.html` and use Bootstrap classes (`card`, `btn`, `row`/`col-*` and so on).
+- Forms are rendered with [django-bootstrap5](https://django-bootstrap5.readthedocs.io/): `{% load django_bootstrap5 %}` and `{% bootstrap_form form %}`.
+- `static/css/style.css` holds only project-specific rules.
+
+Without `DEBUG`, static file names contain a content hash and are cached for a year. With `DEBUG=True` (local Docker), the browser checks for changes on every load, so Ctrl+F5 is not needed.
+
 ## Continuous integration
 
 `.github/workflows/pr-develop.yml` runs on every pull request to `develop` or `main` and after each merge into `develop`:
@@ -202,9 +225,11 @@ When `POSTGRES_HOST` is not set, the project uses SQLite. When `REDIS_URL` is no
 | `config/` | Project settings, main URL configuration, logging (JSON formatter, request logging middleware) |
 | `accounts/` | Users, roles, authentication, system setup |
 | `repositories/` | Repositories, tags, search (Explore) |
+| `registry_auth/` | Token server for `docker login`, push and pull, and its signing keys |
 | `templates/` | Shared HTML templates |
-| `static/` | Shared CSS, JavaScript and images |
+| `static/` | Shared CSS, JavaScript and images, Bootstrap in `static/vendor/` |
 | `nginx/` | nginx configuration |
+| `registry/` | Registry configuration (`config.yml`) |
 | `Dockerfile` | Image for the Django application |
-| `docker-entrypoint.sh` | Runs migrations and `collectstatic` before starting Gunicorn |
+| `docker-entrypoint.sh` | Creates the registry keys, runs migrations and `collectstatic` before starting Gunicorn |
 | `docker-compose.yml` | All services and how they are connected |

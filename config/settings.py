@@ -39,8 +39,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_bootstrap5',
     'accounts',
     'repositories',
+    'registry_auth',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -73,6 +75,11 @@ TEMPLATES = [
         },
     },
 ]
+
+BOOTSTRAP5 = {
+    'set_placeholder': False,
+    'field_renderers': {'default': 'config.bootstrap.InvalidOnlyFieldRenderer'},
+}
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
@@ -152,6 +159,18 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
+# Adds a content hash to static file names (without DEBUG). Tests run without collectstatic.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {
+        'BACKEND': (
+            'django.contrib.staticfiles.storage.StaticFilesStorage'
+            if sys.argv[1:2] == ['test']
+            else 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
+        )
+    },
+}
+
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
@@ -208,6 +227,16 @@ SUPERADMIN_EMAIL = os.getenv('SUPERADMIN_EMAIL', 'admin@localhost')
 SUPERADMIN_PASSWORD_FILE = Path(
     os.getenv('SUPERADMIN_PASSWORD_FILE', BASE_DIR / 'secrets' / 'superadmin_password.txt')
 )
+
+# Token server for docker login/push/pull. Issuer and service must match registry/config.yml.
+REGISTRY_TOKEN_ISSUER = 'docker-hub-token-server'
+REGISTRY_TOKEN_SERVICE = 'docker-hub-registry'
+REGISTRY_TOKEN_EXPIRATION = 300  # seconds
+REGISTRY_TOKEN_KEYS_DIR = Path(
+    os.getenv('REGISTRY_TOKEN_KEYS_DIR', BASE_DIR / 'secrets' / 'registry')
+)
+REGISTRY_TOKEN_PRIVATE_KEY_FILE = REGISTRY_TOKEN_KEYS_DIR / 'registry_token.key'
+REGISTRY_TOKEN_CERTIFICATE_FILE = REGISTRY_TOKEN_KEYS_DIR / 'registry_token.crt'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
