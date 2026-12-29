@@ -3,50 +3,48 @@
 {% block title %}{{ repository.full_name }} · Docker Hub{% endblock %}
 
 {% block content %}
-<article class="repo-detail">
-    <div class="repo-detail__header">
-        <h1>{{ repository.full_name }}</h1>
-        <span class="badge badge--{{ repository.visibility|lower }}">
-            {{ repository.get_visibility_display }}
-        </span>
-    </div>
+<div class="d-flex align-items-center gap-3 mb-2">
+    <h1 class="h2 mb-0 text-break">{{ repository.full_name }}</h1>
+    {% include 'repositories/_visibility_badge.html' %}
+</div>
 
-    {% if repository.description %}
-        <p class="repo-detail__description">{{ repository.description }}</p>
-    {% else %}
-        <p class="repo-detail__description repo-detail__muted">No description.</p>
-    {% endif %}
+{% if repository.description %}
+    <p class="lead mb-4">{{ repository.description }}</p>
+{% else %}
+    <p class="lead text-body-secondary mb-4">No description.</p>
+{% endif %}
 
-    <div class="repo-detail__layout">
-        <section class="repo-detail__main">
-            <h2>Tags</h2>
-            <div class="repo-detail__card">
-                <p class="repo-detail__muted">
-                    No tags yet. Tags are added with <code>docker push</code>.
-                </p>
+<div class="row g-4">
+    <section class="col-lg-8">
+        <h2 class="h5">Tags</h2>
+        <div class="card card-body text-body-secondary">
+            <p class="mb-0">No tags yet. Tags are added with <code>docker push</code>.</p>
+        </div>
+    </section>
+
+    <aside class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h6">Docker pull command</h2>
+                <pre class="command mb-0"><code>docker pull {{ request.get_host }}/{{ repository.full_name }}</code></pre>
             </div>
-        </section>
+        </div>
 
-        <aside class="repo-detail__side">
-            <div class="repo-detail__card">
-                <h2>Docker pull command</h2>
-                <pre class="repo-detail__command"><code>docker pull {{ request.get_host }}/{{ repository.full_name }}</code></pre>
-            </div>
-
-            <div class="repo-detail__card">
-                <h2>About</h2>
-                <dl class="repo-detail__info">
-                    <dt>Owner</dt>
-                    <dd>{{ repository.owner.username }}</dd>
-                    <dt>Visibility</dt>
-                    <dd>{{ repository.get_visibility_display }}</dd>
-                    <dt>Created</dt>
-                    <dd>{{ repository.created_at|date:"d.m.Y. H:i" }}</dd>
-                    <dt>Last updated</dt>
-                    <dd>{{ repository.updated_at|date:"d.m.Y. H:i" }}</dd>
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6">About</h2>
+                <dl class="row small mb-0">
+                    <dt class="col-5 fw-normal text-body-secondary">Owner</dt>
+                    <dd class="col-7">{{ repository.owner.username }}</dd>
+                    <dt class="col-5 fw-normal text-body-secondary">Visibility</dt>
+                    <dd class="col-7">{{ repository.get_visibility_display }}</dd>
+                    <dt class="col-5 fw-normal text-body-secondary">Created</dt>
+                    <dd class="col-7">{{ repository.created_at|date:"d.m.Y. H:i" }}</dd>
+                    <dt class="col-5 fw-normal text-body-secondary">Last updated</dt>
+                    <dd class="col-7 mb-0">{{ repository.updated_at|date:"d.m.Y. H:i" }}</dd>
                 </dl>
             </div>
-        </aside>
-    </div>
-</article>
+        </div>
+    </aside>
+</div>
 {% endblock %}

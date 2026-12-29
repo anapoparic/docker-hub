@@ -1,13 +1,22 @@
 {% extends 'base.html' %}
+{% load django_bootstrap5 %}
 
 {% block title %}Sign up · Docker Hub{% endblock %}
 
 {% block content %}
-<h1>Sign up</h1>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Sign up</button>
-</form>
-<p>Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+<div class="row justify-content-center">
+    <div class="col-sm-10 col-md-7 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-4">Sign up</h1>
+                <form method="post">
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+                    {% bootstrap_button button_type="submit" content="Sign up" extra_classes="w-100" %}
+                </form>
+            </div>
+        </div>
+        <p class="text-center mt-3">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+    </div>
+</div>
 {% endblock %}
