@@ -156,9 +156,13 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+TESTING = sys.argv[1:2] == ['test']
+
 # Logging: JSON lines to a file (shipped to Elasticsearch, #28), readable text to the console.
 LOG_DIR = Path(os.getenv('LOG_DIR', BASE_DIR / 'logs'))
-LOG_DIR.mkdir(parents=True, exist_ok=True)
+if not TESTING:
+    # Tests don't write logs, so they don't need the folder
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 LOGGING = {
     'version': 1,
@@ -174,6 +178,7 @@ LOGGING = {
             'filename': LOG_DIR / 'app.log',
             'formatter': 'json',
             'encoding': 'utf-8',
+            'delay': True,
         },
         'console': {'class': 'logging.StreamHandler', 'formatter': 'console'},
         'null': {'class': 'logging.NullHandler'},
