@@ -61,6 +61,9 @@ services:
   registry:
     image: registry:2
     restart: unless-stopped
+    environment:
+      # Overrides auth.token.realm in registry/config.yml
+      REGISTRY_AUTH_TOKEN_REALM: http://${REGISTRY_HOST:-localhost}/token/
     volumes:
       - ./registry/config.yml:/etc/docker/registry/config.yml:ro
       # Certificate for checking tokens, created by web on first start

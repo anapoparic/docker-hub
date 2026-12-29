@@ -99,6 +99,17 @@ Who can do what:
 Docker gets a short-lived token (5 minutes) from `http://localhost/token/`, signed with the key in `secrets/registry/`.
 The `web` container creates the key on its first start. If you delete `secrets/registry/`, run `docker compose down` and `docker compose up -d`, so a new key is created and the registry uses it.
 
+### Running on another machine
+
+The registry address shown in Docker commands on the site and used for tokens comes from `REGISTRY_HOST` (default `localhost`).
+When the stack runs on another machine, set `REGISTRY_HOST` in `.env` to its address (e.g. `192.168.1.10`), add the same address to `ALLOWED_HOSTS` and run `docker compose up -d`.
+
+Without HTTPS, Docker only accepts `localhost`. On every client machine, add the address to `insecure-registries` (Docker Desktop: Settings → Docker Engine) and restart Docker:
+
+```json
+{ "insecure-registries": ["192.168.1.10"] }
+```
+
 ### Useful commands
 
 ```bash
@@ -209,6 +220,7 @@ The image is pushed only if the tests pass. The workflow needs the repository va
 | `SECRET_KEY` | Django secret key |
 | `DEBUG` | `True` or `False` |
 | `ALLOWED_HOSTS` | Comma-separated list of allowed hosts |
+| `REGISTRY_HOST` | Registry address shown in Docker commands and used for tokens (default `localhost`) |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | PostgreSQL database, user and password |
 | `REDIS_PASSWORD` | Redis password |
 
