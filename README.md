@@ -72,19 +72,32 @@ python manage.py changepassword admin                           # without Docker
 
 ### Container registry
 
-Images are pushed to and pulled from our own registry through nginx (`http://localhost/v2/`):
+Images are pushed to and pulled from our own registry through nginx (`http://localhost/v2/`).
+Log in with your account from the website, then push to a repository you created there:
 
 ```bash
+docker login localhost               # username and password from the website
 docker pull alpine
-docker tag alpine localhost/test/alpine
-docker push localhost/test/alpine
-docker pull localhost/test/alpine
-curl http://localhost/v2/_catalog     # lists the repositories in the registry
+docker tag alpine localhost/<username>/<repository>:1.0
+docker push localhost/<username>/<repository>:1.0
+docker pull localhost/<username>/<repository>:1.0
 ```
 
 Docker allows `localhost` without HTTPS, so no certificates are needed for local development.
 
-> The registry has no authentication yet, so anyone who can reach it can push and pull. It is meant for local development only until registry authentication is added.
+Who can do what:
+
+| | Public repository | Private repository |
+|---|---|---|
+| Owner | push, pull | push, pull |
+| Other users and anonymous | pull | nothing |
+
+- You can only push to a repository that already exists on the website.
+- Official repositories (`localhost/<name>`) can be pulled by everyone and pushed by admins.
+- Users who still have to change their password must do it on the website first.
+
+Docker gets a short-lived token (5 minutes) from `http://localhost/token/`, signed with the key in `secrets/registry/`.
+The `web` container creates the key on its first start. If you delete `secrets/registry/`, run `docker compose down` and `docker compose up -d`, so a new key is created and the registry uses it.
 
 ### Useful commands
 
@@ -209,9 +222,11 @@ When `POSTGRES_HOST` is not set, the project uses SQLite. When `REDIS_URL` is no
 | `config/` | Project settings and main URL configuration |
 | `accounts/` | Users, roles, authentication, system setup |
 | `repositories/` | Repositories, tags, search (Explore) |
+| `registry_auth/` | Token server for `docker login`, push and pull, and its signing keys |
 | `templates/` | Shared HTML templates |
 | `static/` | Shared CSS, JavaScript and images, Bootstrap in `static/vendor/` |
 | `nginx/` | nginx configuration |
+| `registry/` | Registry configuration (`config.yml`) |
 | `Dockerfile` | Image for the Django application |
-| `docker-entrypoint.sh` | Runs migrations and `collectstatic` before starting Gunicorn |
+| `docker-entrypoint.sh` | Creates the registry keys, runs migrations and `collectstatic` before starting Gunicorn |
 | `docker-compose.yml` | All services and how they are connected |
