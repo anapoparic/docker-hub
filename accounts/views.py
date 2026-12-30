@@ -1,12 +1,17 @@
 import logging
 
+from django.contrib import messages
 from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth.views import PasswordChangeView
+from django.db.models import Q
+from django.http import HttpResponseBadRequest
 from django.shortcuts import redirect
-from django.urls import reverse_lazy
-from django.views.generic import CreateView
+from django.urls import reverse, reverse_lazy
+from django.views.generic import CreateView, ListView, UpdateView
 
 from .forms import RegistrationForm
+from .models import Badge, Role, User
+from .permissions import AdminRequiredMixin
 
 logger = logging.getLogger(__name__)
 
@@ -46,3 +51,65 @@ class RegisterView(CreateView):
         logger.info('User %s signed up', self.object.username, extra={'user': self.object.username})
         login(self.request, self.object)
         return response
+
+
+class UserListView(AdminRequiredMixin, ListView):
+    """Regular users for admins, with search by username, email and name."""
+
+    template_name = 'accounts/user_list.html'
+    context_object_name = 'regular_users'
+    paginate_by = 20
+
+    def get_queryset(self):
+        users = User.objects.filter(role=Role.USER).order_by('username')
+        for word in self.request.GET.get('q', '').split():
+            users = users.filter(
+                Q(username__icontains=word)
+                | Q(email__icontains=word)
+                | Q(first_name__icontains=word)
+                | Q(last_name__icontains=word)
+            )
+        return users
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(badge_choices=Badge.choices, **kwargs)
+
+
+class UserBadgeView(AdminRequiredMixin, UpdateView):
+    """Saves the badge chosen in a row of the Users page (POST only)."""
+
+    queryset = User.objects.filter(role=Role.USER)
+    fields = ['badge']
+    slug_field = 'username'
+    slug_url_kwarg = 'username'
+    http_method_names = ['post']
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        account = self.object
+        if account.badge == Badge.NONE:
+            change = 'removed'
+        else:
+            change = f'set to {account.get_badge_display()}'
+        messages.success(self.request, f'Badge of {account.username} {change}.')
+        if 'badge' in form.changed_data:
+            logger.info(
+                'Badge of %s %s by %s',
+                account.username,
+                change,
+                self.request.user.username,
+                extra={
+                    'user': self.request.user.username,
+                    'target': account.username,
+                    'badge': account.badge,
+                },
+            )
+        return response
+
+    def form_invalid(self, form):
+        return HttpResponseBadRequest('Unknown badge')
+
+    def get_success_url(self):
+        url = reverse('accounts:user_list')
+        query = self.request.GET.urlencode()
+        return f'{url}?{query}' if query else url

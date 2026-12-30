@@ -7,6 +7,7 @@
     <h1 class="h2 mb-0 text-break">{{ repository.full_name }}</h1>
     {% include 'repositories/_visibility_badge.html' %}
     {% include 'repositories/_official_badge.html' %}
+    {% include 'accounts/_user_badge.html' with account=repository.owner %}
 </div>
 
 {% if repository.description %}
