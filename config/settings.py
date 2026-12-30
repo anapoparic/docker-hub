@@ -30,8 +30,8 @@ DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 'yes')
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 # Address of our registry (nginx), used in the Docker commands shown on the site
-# and in the registry's token realm. Docker accepts plain HTTP only for localhost,
-# so another address must be in insecure-registries on the client machines.
+# and in the registry's token realm. Docker accepts plain HTTP only for loopback addresses
+# (localhost, 127.0.0.1), so another address must be in insecure-registries on the clients.
 REGISTRY_HOST = os.getenv('REGISTRY_HOST', 'localhost')
 
 

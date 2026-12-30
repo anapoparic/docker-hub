@@ -96,15 +96,15 @@ Who can do what:
 - Official repositories (`localhost/<name>`) can be pulled by everyone and pushed by admins.
 - Users who still have to change their password must do it on the website first.
 
-Docker gets a short-lived token (5 minutes) from `http://localhost/token/`, signed with the key in `secrets/registry/`.
+Docker gets a short-lived token (5 minutes) from `http://<REGISTRY_HOST>/token/` (`http://localhost/token/` by default), signed with the key in `secrets/registry/`.
 The `web` container creates the key on its first start. If you delete `secrets/registry/`, run `docker compose down` and `docker compose up -d`, so a new key is created and the registry uses it.
 
 ### Running on another machine
 
 The registry address shown in Docker commands on the site and used for tokens comes from `REGISTRY_HOST` (default `localhost`).
-When the stack runs on another machine, set `REGISTRY_HOST` in `.env` to its address (e.g. `192.168.1.10`), add the same address to `ALLOWED_HOSTS` and run `docker compose up -d`.
+When the stack runs on another machine, set `REGISTRY_HOST` in `.env` to its address (e.g. `192.168.1.10`) and run `docker compose up -d`.
 
-Without HTTPS, Docker only accepts `localhost`. On every client machine, add the address to `insecure-registries` (Docker Desktop: Settings → Docker Engine) and restart Docker:
+Without HTTPS, Docker only accepts loopback addresses (`localhost`, `127.0.0.1`). On every client machine, add the address to `insecure-registries` (Docker Desktop: Settings → Docker Engine) and restart Docker:
 
 ```json
 { "insecure-registries": ["192.168.1.10"] }

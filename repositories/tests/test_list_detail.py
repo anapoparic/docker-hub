@@ -131,12 +131,7 @@ class RepositoryDetailViewTests(TestCase):
         with self.assertRaises(NotImplementedError):
             official.get_absolute_url()
 
-    @override_settings(REGISTRY_HOST='localhost')
+    @override_settings(REGISTRY_HOST='192.168.1.10')
     def test_pull_command_uses_registry_host_not_the_opened_address(self):
         response = self.client.get(self.detail_url('ana', 'web'), HTTP_HOST='127.0.0.1')
-        self.assertContains(response, 'docker pull localhost/ana/web')
-
-    @override_settings(REGISTRY_HOST='192.168.1.10')
-    def test_pull_command_uses_registry_host_from_settings(self):
-        response = self.client.get(self.detail_url('ana', 'web'))
         self.assertContains(response, 'docker pull 192.168.1.10/ana/web')
