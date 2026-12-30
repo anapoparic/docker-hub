@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import Role, User
@@ -85,7 +85,6 @@ class RepositoryDetailViewTests(TestCase):
         self.assertEqual(response.context['repository'], self.public)
         self.assertContains(response, 'ana/web')
         self.assertContains(response, 'My web app')
-        self.assertContains(response, 'docker pull testserver/ana/web')
 
     def test_owner_sees_private_repository_details(self):
         self.client.force_login(self.ana)
@@ -130,3 +129,8 @@ class RepositoryDetailViewTests(TestCase):
     def test_get_absolute_url_of_official_repository(self):
         official = Repository.objects.create(name='nginx', is_official=True)
         self.assertEqual(official.get_absolute_url(), '/repositories/_/nginx/')
+
+    @override_settings(REGISTRY_HOST='192.168.1.10')
+    def test_pull_command_uses_registry_host_not_the_opened_address(self):
+        response = self.client.get(self.detail_url('ana', 'web'), HTTP_HOST='127.0.0.1')
+        self.assertContains(response, 'docker pull 192.168.1.10/ana/web')

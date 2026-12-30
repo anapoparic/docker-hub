@@ -28,6 +28,7 @@ http:
 # and tells the Docker client to get a token from the realm.
 auth:
   token:
+    # Overridden by REGISTRY_AUTH_TOKEN_REALM in docker-compose.yml (from REGISTRY_HOST)
     realm: http://localhost/token/
     service: docker-hub-registry
     issuer: docker-hub-token-server
