@@ -78,22 +78,25 @@ class UserListView(AdminRequiredMixin, ListView):
 class UserBadgeView(AdminRequiredMixin, UpdateView):
     """Saves the badge chosen in a row of the Users page (POST only)."""
 
-    queryset = User.objects.filter(role=Role.USER)  # admins can't have a badge: 404
+    queryset = User.objects.filter(role=Role.USER)
     fields = ['badge']
-    slug_field = 'username'  # the user is found by username from the URL
+    slug_field = 'username'
     slug_url_kwarg = 'username'
     http_method_names = ['post']
 
     def form_valid(self, form):
         response = super().form_valid(form)
         account = self.object
-        badge = account.get_badge_display()
-        messages.success(self.request, f'Badge of {account.username} set to {badge}.')
-        if 'badge' in form.changed_data:  # saving the same badge again is not an event
+        if account.badge == Badge.NONE:
+            change = 'removed'
+        else:
+            change = f'set to {account.get_badge_display()}'
+        messages.success(self.request, f'Badge of {account.username} {change}.')
+        if 'badge' in form.changed_data:
             logger.info(
-                'Badge of %s set to %s by %s',
+                'Badge of %s %s by %s',
                 account.username,
-                badge,
+                change,
                 self.request.user.username,
                 extra={
                     'user': self.request.user.username,

@@ -37,7 +37,8 @@
                                 <option value="{{ value }}"{% if value == account.badge %} selected{% endif %}>{{ label }}</option>
                             {% endfor %}
                         </select>
-                        <button type="submit" class="btn btn-outline-primary btn-sm">Save</button>
+                        {# With JavaScript the badge is saved when it is chosen #}
+                        <noscript><button type="submit" class="btn btn-outline-primary btn-sm">Save</button></noscript>
                     </form>
                 </div>
             {% endfor %}
@@ -67,5 +68,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/user_search.js' %}"></script>
+<script src="{% static 'js/user_list.js' %}"></script>
 {% endblock %}

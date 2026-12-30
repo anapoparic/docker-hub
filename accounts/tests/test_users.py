@@ -2,6 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import Badge, Role, User
+from repositories.models import Repository
 
 LIST_URL = reverse('accounts:user_list')
 
@@ -104,7 +105,9 @@ class UserListTests(TestCase):
         response = self.client.get(LIST_URL)
         self.assertContains(response, 'id="user-search"')
         self.assertContains(response, 'id="user-results"')
-        self.assertContains(response, 'js/user_search.js')
+        self.assertContains(response, 'js/user_list.js')
+        # The Save button is only for browsers without JavaScript
+        self.assertContains(response, '<noscript><button type="submit"')
 
     def test_admins_are_not_found(self):
         self.assertEqual(self.usernames('boss'), [])
@@ -223,3 +226,33 @@ class UserBadgeTests(TestCase):
     def test_saving_the_same_badge_is_not_logged(self):
         with self.assertNoLogs('accounts', level='INFO'):
             self.post(badge=Badge.NONE)
+
+
+class BadgeOnRepositoryDetailsTests(TestCase):
+    BADGE = 'text-bg-info">Sponsored OSS</span>'
+
+    def test_owner_badge_is_shown_on_repository_details(self):
+        ana = User.objects.create_user(
+            username='ana', email='ana@example.com', password='x', badge=Badge.SPONSORED_OSS
+        )
+        Repository.objects.create(owner=ana, name='web')
+
+        response = self.client.get(reverse('repositories:detail', args=['ana', 'web']))
+
+        self.assertContains(response, self.BADGE, count=1)
+
+    def test_owner_without_badge_shows_none(self):
+        ana = User.objects.create_user(username='ana', email='ana@example.com', password='x')
+        Repository.objects.create(owner=ana, name='web')
+
+        response = self.client.get(reverse('repositories:detail', args=['ana', 'web']))
+
+        self.assertNotContains(response, 'text-bg-info')
+
+    def test_official_repository_has_no_owner_badge(self):
+        Repository.objects.create(name='nginx', is_official=True)
+
+        response = self.client.get(reverse('repositories:official_detail', args=['nginx']))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'text-bg-info')
