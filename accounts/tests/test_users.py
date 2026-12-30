@@ -61,7 +61,9 @@ class UserListTests(TestCase):
 
         self.assertContains(response, 'ana@example.com')
         self.assertContains(response, 'Ana Poparic')
-        self.assertContains(response, 'Verified Publisher', count=1)
+        self.assertContains(response, 'text-bg-info">Verified Publisher</span>', count=1)
+        # The list in ana's row starts at her badge
+        self.assertContains(response, '<option value="VERIFIED_PUBLISHER" selected>')
 
     def test_list_is_split_into_pages(self):
         for number in range(21):
@@ -117,3 +119,107 @@ class UserListTests(TestCase):
 
         self.client.logout()
         self.assertNotContains(self.client.get(reverse('home')), LIST_URL)
+
+
+class UserBadgeTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_user(
+            username='boss', email='boss@example.com', password='x', role=Role.ADMIN
+        )
+        cls.ana = User.objects.create_user(username='ana', email='ana@example.com', password='x')
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+    def post(self, username='ana', badge=Badge.VERIFIED_PUBLISHER, query='', **data):
+        url = reverse('accounts:user_badge', args=[username]) + query
+        return self.client.post(url, {'badge': badge, **data})
+
+    def badge(self, user=None):
+        return User.objects.get(pk=(user or self.ana).pk).badge
+
+    # Access
+
+    def test_logged_out_user_is_sent_to_login(self):
+        self.client.logout()
+        self.assertRedirects(
+            self.post(), f"{reverse('accounts:login')}?next=/accounts/users/ana/badge/"
+        )
+        self.assertEqual(self.badge(), Badge.NONE)
+
+    def test_regular_user_gets_403(self):
+        self.client.force_login(self.ana)
+        self.assertEqual(self.post().status_code, 403)
+        self.assertEqual(self.badge(), Badge.NONE)
+
+    def test_superadmin_can_give_a_badge(self):
+        superadmin = User.objects.create_user(
+            username='root', email='root@example.com', password='x', role=Role.SUPERADMIN
+        )
+        self.client.force_login(superadmin)
+        self.post()
+        self.assertEqual(self.badge(), Badge.VERIFIED_PUBLISHER)
+
+    def test_get_is_not_allowed(self):
+        response = self.client.get(reverse('accounts:user_badge', args=['ana']))
+        self.assertEqual(response.status_code, 405)
+
+    # Saving
+
+    def test_admin_gives_and_removes_a_badge(self):
+        self.assertRedirects(self.post(badge=Badge.SPONSORED_OSS), reverse('accounts:user_list'))
+        self.assertEqual(self.badge(), Badge.SPONSORED_OSS)
+
+        self.post(badge=Badge.NONE)
+        self.assertEqual(self.badge(), Badge.NONE)
+
+    def test_returns_to_the_same_search_and_page(self):
+        response = self.post(query='?q=an&page=2')
+        self.assertRedirects(
+            response, reverse('accounts:user_list') + '?q=an&page=2', fetch_redirect_response=False
+        )
+
+    def test_success_message_is_shown(self):
+        response = self.client.post(
+            reverse('accounts:user_badge', args=['ana']),
+            {'badge': Badge.VERIFIED_PUBLISHER},
+            follow=True,
+        )
+        self.assertContains(response, 'Badge of ana set to Verified Publisher.')
+
+    def test_admin_cannot_get_a_badge(self):
+        other_admin = User.objects.create_user(
+            username='admin2', email='a2@example.com', password='x', role=Role.ADMIN
+        )
+        self.assertEqual(self.post(username='admin2').status_code, 404)
+        self.assertEqual(self.badge(other_admin), Badge.NONE)
+
+    def test_unknown_user_is_404(self):
+        self.assertEqual(self.post(username='nobody').status_code, 404)
+
+    def test_unknown_badge_is_rejected(self):
+        self.assertEqual(self.post(badge='GOLD').status_code, 400)
+        self.assertEqual(self.badge(), Badge.NONE)
+
+    def test_only_the_badge_can_be_changed(self):
+        self.post(role=Role.ADMIN, username_field='hacker')
+        ana = User.objects.get(pk=self.ana.pk)
+        self.assertEqual((ana.role, ana.username), (Role.USER, 'ana'))
+
+    # Logging
+
+    def test_changed_badge_is_logged(self):
+        with self.assertLogs('accounts', level='INFO') as logs:
+            self.post()
+        self.assertIn(
+            'Badge of ana set to Verified Publisher by boss', [r.getMessage() for r in logs.records]
+        )
+        record = logs.records[-1]
+        self.assertEqual(
+            (record.user, record.target, record.badge), ('boss', 'ana', 'VERIFIED_PUBLISHER')
+        )
+
+    def test_saving_the_same_badge_is_not_logged(self):
+        with self.assertNoLogs('accounts', level='INFO'):
+            self.post(badge=Badge.NONE)

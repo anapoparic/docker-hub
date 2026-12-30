@@ -11,4 +11,5 @@ urlpatterns = [
     path('password-change/', views.ChangePasswordView.as_view(), name='password_change'),
     path('register/', views.RegisterView.as_view(), name='register'),
     path('users/', views.UserListView.as_view(), name='user_list'),
+    path('users/<str:username>/badge/', views.UserBadgeView.as_view(), name='user_badge'),
 ]
