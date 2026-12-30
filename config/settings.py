@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'accounts',
     'repositories',
     'registry_auth',
+    'analytics',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
