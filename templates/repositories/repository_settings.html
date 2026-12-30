@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Settings · {{ repository.full_name }} · Docker Hub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-1">Settings</h1>
+                <p class="text-body-secondary mb-4">{{ repository.full_name }}</p>
+                <form method="post">
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+                    {% if repository.is_official %}
+                        <p class="text-body-secondary small">Official repositories are always public.</p>
+                    {% endif %}
+                    <div class="d-flex gap-2">
+                        {% bootstrap_button button_type="submit" content="Save" %}
+                        <a class="btn btn-outline-secondary" href="{{ repository.get_absolute_url }}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-danger">
+            <div class="card-body p-4">
+                <h2 class="h5 text-danger">Delete repository</h2>
+                <p class="mb-3">Deletes the repository, all its tags and its images. This can't be undone.</p>
+                <a class="btn btn-outline-danger" href="{{ repository.get_delete_url }}">Delete repository</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

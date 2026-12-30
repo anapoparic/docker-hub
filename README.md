@@ -101,6 +101,12 @@ Who can do what:
 Docker gets a short-lived token (5 minutes) from `http://<REGISTRY_HOST>/token/` (`http://localhost/token/` by default), signed with the key in `secrets/registry/`.
 The `web` container creates the key on its first start. If you delete `secrets/registry/`, run `docker compose down` and `docker compose up -d`, so a new key is created and the registry uses it.
 
+Deleting a repository on the website (Settings → Delete repository) also deletes its images from the registry. The registry frees the disk space only after a garbage collection, which should run while nobody is pushing:
+
+```bash
+docker compose exec registry bin/registry garbage-collect /etc/docker/registry/config.yml
+```
+
 ### Running on another machine
 
 The registry address shown in Docker commands on the site and used for tokens comes from `REGISTRY_HOST` (default `localhost`).

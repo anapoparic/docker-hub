@@ -7,6 +7,9 @@
     <h1 class="h2 mb-0 text-break">{{ repository.full_name }}</h1>
     {% include 'repositories/_visibility_badge.html' %}
     {% include 'repositories/_official_badge.html' %}
+    {% if can_manage %}
+        <a class="btn btn-outline-secondary btn-sm ms-auto" href="{{ repository.get_settings_url }}">Settings</a>
+    {% endif %}
 </div>
 
 {% if repository.description %}
