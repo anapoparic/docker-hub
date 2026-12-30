@@ -216,8 +216,13 @@ LOGGING = {
     },
 }
 
+# Elasticsearch, where the log_shipper service sends app.log (see ship_logs)
+ELASTICSEARCH_URL = os.getenv('ELASTICSEARCH_URL', 'http://localhost:9200')
+LOG_INDEX = 'app-logs'
+LOG_SHIP_INTERVAL = int(os.getenv('LOG_SHIP_INTERVAL', '30'))
+
 # Tests check logs with assertLogs, so they don't write to the file or fill the console
-if sys.argv[1:2] == ['test']:
+if TESTING:
     LOGGING['root']['handlers'] = ['null']
 
 # Authentication
