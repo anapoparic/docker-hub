@@ -1,6 +1,7 @@
-// Searches while typing on the Users page. It loads the same page with ?q= and swaps in
-// only the results, so the search field keeps its focus. Without JavaScript the form
-// still works with the Search button.
+// Users page. Without JavaScript the page still works with the Search and Save buttons.
+
+// Search while typing: loads the same page with ?q= and swaps in only the results,
+// so the search field keeps its focus.
 const form = document.getElementById('user-search');
 const input = form.elements.q;
 const clearLink = document.getElementById('user-search-clear');
@@ -39,4 +40,12 @@ clearLink.addEventListener('click', (event) => {
     clearLink.hidden = true;
     input.focus();
     search();
+});
+
+// A badge is saved as soon as it is chosen. The listener is on the document because
+// the rows are replaced on every search.
+document.addEventListener('change', (event) => {
+    if (event.target.name === 'badge') {
+        event.target.form.requestSubmit();
+    }
 });
