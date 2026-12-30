@@ -2,11 +2,14 @@ import logging
 
 from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth.views import PasswordChangeView
+from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.views.generic import CreateView
+from django.views.generic import CreateView, ListView
 
 from .forms import RegistrationForm
+from .models import Role, User
+from .permissions import AdminRequiredMixin
 
 logger = logging.getLogger(__name__)
 
@@ -46,3 +49,22 @@ class RegisterView(CreateView):
         logger.info('User %s signed up', self.object.username, extra={'user': self.object.username})
         login(self.request, self.object)
         return response
+
+
+class UserListView(AdminRequiredMixin, ListView):
+    """Regular users for admins, with search by username, email and name."""
+
+    template_name = 'accounts/user_list.html'
+    context_object_name = 'regular_users'  # "user" is already the logged-in user in templates
+    paginate_by = 20
+
+    def get_queryset(self):
+        users = User.objects.filter(role=Role.USER).order_by('username')
+        for word in self.request.GET.get('q', '').split():
+            users = users.filter(
+                Q(username__icontains=word)
+                | Q(email__icontains=word)
+                | Q(first_name__icontains=word)
+                | Q(last_name__icontains=word)
+            )
+        return users

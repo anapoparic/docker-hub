@@ -1,0 +1,4 @@
+{# Official repositories have no owner, so account can be None #}
+{% if account and account.badge != 'NONE' %}
+    <span class="badge rounded-pill text-bg-info">{{ account.get_badge_display }}</span>
+{% endif %}

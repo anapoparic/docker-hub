@@ -30,6 +30,11 @@
                             <a class="nav-link" href="{% url 'repositories:create' %}">Create repository</a>
                         </li>
                     {% endif %}
+                    {% if user.is_admin %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'accounts:user_list' %}">Users</a>
+                        </li>
+                    {% endif %}
                 </ul>
                 <div class="navbar-nav ms-auto align-items-md-center gap-2">
                     {% if user.is_authenticated %}
@@ -53,5 +58,6 @@
     </main>
 
     <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>
