@@ -243,6 +243,9 @@ SUPERADMIN_PASSWORD_FILE = Path(
 REGISTRY_TOKEN_ISSUER = 'docker-hub-token-server'
 REGISTRY_TOKEN_SERVICE = 'docker-hub-registry'
 REGISTRY_TOKEN_EXPIRATION = 300  # seconds
+# Registry API, used to delete the images of a deleted repository.
+# Empty without Docker: then only the database is changed.
+REGISTRY_URL = os.getenv('REGISTRY_URL', '')
 REGISTRY_TOKEN_KEYS_DIR = Path(
     os.getenv('REGISTRY_TOKEN_KEYS_DIR', BASE_DIR / 'secrets' / 'registry')
 )

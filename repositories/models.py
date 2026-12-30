@@ -86,10 +86,27 @@ class Repository(models.Model):
             return True
         return user.is_authenticated and self.owner_id == user.pk
 
-    def get_absolute_url(self):
+    def can_be_managed_by(self, user):
+        """Owners manage their repositories, admins the official ones."""
+        if not user.is_authenticated:
+            return False
         if self.is_official:
-            return reverse('repositories:official_detail', args=[self.name])
-        return reverse('repositories:detail', args=[self.owner.username, self.name])
+            return user.is_admin()
+        return self.owner_id == user.pk
+
+    def page_url(self, page):
+        if self.is_official:
+            return reverse(f'repositories:official_{page}', args=[self.name])
+        return reverse(f'repositories:{page}', args=[self.owner.username, self.name])
+
+    def get_absolute_url(self):
+        return self.page_url('detail')
+
+    def get_settings_url(self):
+        return self.page_url('settings')
+
+    def get_delete_url(self):
+        return self.page_url('delete')
 
 
 class Tag(models.Model):

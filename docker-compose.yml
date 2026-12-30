@@ -43,6 +43,8 @@ services:
       # push notifications to web:8000, and REGISTRY_HOST, because Docker gets its token
       # from http://<REGISTRY_HOST>/token/
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1},web,${REGISTRY_HOST:-localhost}
+      # Django deletes images of deleted repositories through the registry API
+      REGISTRY_URL: http://registry:5000
     volumes:
       - static_volume:/app/staticfiles
       - ./secrets:/app/secrets
