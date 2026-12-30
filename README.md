@@ -13,7 +13,8 @@ The application runs as five containers orchestrated with Docker Compose:
 | `db` | `postgres:16` | PostgreSQL database |
 | `redis` | `redis:7-alpine` | In-memory cache |
 | `registry` | `registry:2` | Container registry (CNCF Distribution) that stores the pushed images |
-
+| `elasticsearch` | `elasticsearch:9.6.0` | Stores the application logs and makes them searchable |
+| `log-shipper` | built from `Dockerfile` | Sends new lines of the application log to Elasticsearch every 30 seconds |
 ## Getting the code
 
 ```bash
@@ -99,6 +100,20 @@ Who can do what:
 Docker gets a short-lived token (5 minutes) from `http://localhost/token/`, signed with the key in `secrets/registry/`.
 The `web` container creates the key on its first start. If you delete `secrets/registry/`, run `docker compose down` and `docker compose up -d`, so a new key is created and the registry uses it.
 
+### Logs and Elasticsearch
+
+The application writes its logs to `logs/app.log` in the `app_logs` volume, one JSON line per event (UTC time, level, logger, message and extra fields such as the user).
+
+The `log-shipper` service sends the new lines to Elasticsearch every `LOG_SHIP_INTERVAL` seconds (default 30), into the `app-logs` index. It remembers how far it got in `logs/.ship_state.json`, so each line is sent once. While Elasticsearch is down, the lines wait in `app.log` and are sent when it is back.
+
+```bash
+docker compose exec web tail -n 5 logs/app.log        # newest log lines
+docker compose logs log-shipper                       # what the shipper sent
+curl "http://localhost:9200/app-logs/_count"          # number of logs in Elasticsearch
+```
+
+Elasticsearch runs without a password (local development only), so its port is bound to `localhost`. `app.log` is not rotated. If it ever is, lines written to the old file after the last shipment won't reach Elasticsearch (they stay in that file).
+
 ### Useful commands
 
 ```bash
@@ -116,6 +131,7 @@ Ports are bound to `localhost` only.
 |---|---|---|---|
 | PostgreSQL (e.g. DBeaver) | `localhost` | `5433` | `POSTGRES_USER` / `POSTGRES_PASSWORD` from `.env` |
 | Redis (e.g. RedisInsight) | `localhost` | `6379` | password: `REDIS_PASSWORD` from `.env` |
+| Elasticsearch (e.g. `curl`) | `localhost` | `9200` | none |
 
 PostgreSQL uses port `5433` to avoid conflicts with a locally installed PostgreSQL.
 
@@ -214,6 +230,7 @@ The image is pushed only if the tests pass. The workflow needs the repository va
 | `SUPERADMIN_USERNAME`, `SUPERADMIN_EMAIL` | Username and email of the superadmin created on the first start (default: `admin`, `admin@localhost`) |
 | `LOG_LEVEL` | Lowest level that is logged: `DEBUG`, `INFO` (default), `WARNING`, `ERROR` |
 | `LOG_DIR` | Folder for `app.log` (default: `logs/` in the project) |
+| `LOG_SHIP_INTERVAL` | Seconds between sending new log lines to Elasticsearch (default: `30`) |
 
 `POSTGRES_HOST`, `POSTGRES_PORT` and `REDIS_URL` are set by `docker-compose.yml`.
 When `POSTGRES_HOST` is not set, the project uses SQLite. When `REDIS_URL` is not set, it uses a local memory cache.
@@ -226,6 +243,7 @@ When `POSTGRES_HOST` is not set, the project uses SQLite. When `REDIS_URL` is no
 | `accounts/` | Users, roles, authentication, system setup |
 | `repositories/` | Repositories, tags, search (Explore) |
 | `registry_auth/` | Token server for `docker login`, push and pull, and its signing keys |
+| `analytics/` | Sending the application log to Elasticsearch (`ship_logs` command) |
 | `templates/` | Shared HTML templates |
 | `static/` | Shared CSS, JavaScript and images, Bootstrap in `static/vendor/` |
 | `nginx/` | nginx configuration |

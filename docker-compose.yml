@@ -95,8 +95,48 @@ services:
       registry:
         condition: service_healthy
 
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+    restart: unless-stopped
+    environment:
+      # One node, not a cluster
+      discovery.type: single-node
+      # Local development: no passwords or TLS. The port is reachable only from this machine.
+      xpack.security.enabled: "false"
+      # Java heap. Without it Elasticsearch takes a large part of Docker's memory.
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=5s' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+  log-shipper:
+    build: .
+    restart: unless-stopped
+    # Only the shipper; migrations, keys and the superadmin are done by web's entrypoint
+    entrypoint: ["python", "manage.py", "ship_logs"]
+    # Passes docker compose stop on to Python, so the shipper stops at once (see README)
+    init: true
+    environment:
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      LOG_SHIP_INTERVAL: ${LOG_SHIP_INTERVAL:-30}
+    volumes:
+      # The same volume web writes app.log to
+      - app_logs:/app/logs
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   static_volume:
   registry_data:
   app_logs:
+  es_data:

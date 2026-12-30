@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'accounts',
     'repositories',
     'registry_auth',
+    'analytics',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -213,11 +214,19 @@ LOGGING = {
         'django.request': {'level': 'ERROR'},
         # The development server's own request lines (runserver only): console, not the file
         'django.server': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
+        # The Elasticsearch client logs every request. Console only: in app.log the shipper
+        # would send the lines about its own requests to Elasticsearch, again and again.
+        'elastic_transport': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False},
     },
 }
 
+# Elasticsearch, where the log_shipper service sends app.log (see ship_logs)
+ELASTICSEARCH_URL = os.getenv('ELASTICSEARCH_URL', 'http://localhost:9200')
+LOG_INDEX = 'app-logs'
+LOG_SHIP_INTERVAL = int(os.getenv('LOG_SHIP_INTERVAL', '30'))
+
 # Tests check logs with assertLogs, so they don't write to the file or fill the console
-if sys.argv[1:2] == ['test']:
+if TESTING:
     LOGGING['root']['handlers'] = ['null']
 
 # Authentication
