@@ -11,9 +11,9 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DetailView, ListView
 
-from accounts.permissions import RegularUserRequiredMixin
+from accounts.permissions import AdminRequiredMixin, RegularUserRequiredMixin
 
-from .forms import RepositoryForm
+from .forms import OfficialRepositoryForm, RepositoryForm
 from .models import Repository, Tag
 
 logger = logging.getLogger(__name__)
@@ -30,18 +30,32 @@ class RepositoryCreateView(RegularUserRequiredMixin, CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        full_name = self.object.full_name()
-        messages.success(self.request, f'Repository {full_name} was created.')
-        logger.info(
-            'Repository %s created',
-            full_name,
-            extra={
-                'user': self.request.user.username,
-                'repository': full_name,
-                'visibility': self.object.visibility,
-            },
-        )
+        repository_created(self.request, self.object)
         return response
+
+
+class OfficialRepositoryCreateView(AdminRequiredMixin, CreateView):
+    form_class = OfficialRepositoryForm
+    template_name = 'repositories/official_form.html'
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        repository_created(self.request, self.object)
+        return response
+
+
+def repository_created(request, repository):
+    full_name = repository.full_name()
+    messages.success(request, f'Repository {full_name} was created.')
+    logger.info(
+        'Repository %s created',
+        full_name,
+        extra={
+            'user': request.user.username,
+            'repository': full_name,
+            'visibility': repository.visibility,
+        },
+    )
 
 
 class RepositoryListView(RegularUserRequiredMixin, ListView):
@@ -56,17 +70,32 @@ class RepositoryListView(RegularUserRequiredMixin, ListView):
         )
 
 
+class OfficialRepositoryListView(ListView):
+    """Official repositories for everyone, also without logging in. Admins create them here."""
+
+    template_name = 'repositories/official_list.html'
+    context_object_name = 'repositories'
+
+    def get_queryset(self):
+        return Repository.objects.filter(is_official=True).order_by('name')
+
+
 class RepositoryDetailView(DetailView):
     template_name = 'repositories/repository_detail.html'
     context_object_name = 'repository'
 
     def get_object(self, queryset=None):
-        repository = get_object_or_404(
-            Repository.objects.select_related('owner'),
-            owner__username=self.kwargs['username'],
-            name=self.kwargs['name'],
-            is_official=False,
-        )
+        repositories = Repository.objects.select_related('owner')
+        if 'username' in self.kwargs:
+            repository = get_object_or_404(
+                repositories,
+                owner__username=self.kwargs['username'],
+                name=self.kwargs['name'],
+                is_official=False,
+            )
+        else:
+            # /repositories/_/<name>/
+            repository = get_object_or_404(repositories, name=self.kwargs['name'], is_official=True)
         if not repository.is_visible_to(self.request.user):
             raise Http404
         return repository

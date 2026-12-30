@@ -118,18 +118,17 @@ class RepositoryDetailViewTests(TestCase):
         response = self.client.get(self.detail_url('mika', 'web'))
         self.assertEqual(response.status_code, 404)
 
-    def test_official_repository_is_not_shown_here(self):
+    def test_official_repository_is_not_shown_under_a_user(self):
         Repository.objects.create(name='nginx', is_official=True)
-        response = self.client.get(self.detail_url('_', 'nginx'))
+        response = self.client.get(self.detail_url('ana', 'nginx'))
         self.assertEqual(response.status_code, 404)
 
     def test_get_absolute_url_points_to_details(self):
         self.assertEqual(self.public.get_absolute_url(), '/repositories/ana/web/')
 
-    def test_get_absolute_url_is_not_available_for_official_repositories_yet(self):
+    def test_get_absolute_url_of_official_repository(self):
         official = Repository.objects.create(name='nginx', is_official=True)
-        with self.assertRaises(NotImplementedError):
-            official.get_absolute_url()
+        self.assertEqual(official.get_absolute_url(), '/repositories/_/nginx/')
 
     @override_settings(REGISTRY_HOST='192.168.1.10')
     def test_pull_command_uses_registry_host_not_the_opened_address(self):
