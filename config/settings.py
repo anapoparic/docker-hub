@@ -214,6 +214,9 @@ LOGGING = {
         'django.request': {'level': 'ERROR'},
         # The development server's own request lines (runserver only): console, not the file
         'django.server': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
+        # The Elasticsearch client logs every request. Console only: in app.log the shipper
+        # would send the lines about its own requests to Elasticsearch, again and again.
+        'elastic_transport': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False},
     },
 }
 
