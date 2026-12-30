@@ -19,22 +19,15 @@
             </button>
             <div class="collapse navbar-collapse" id="main-nav">
                 <ul class="navbar-nav me-auto">
-                    {% if not user.is_admin %}
-                        {# Admins manage the same list under "Official repositories" #}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'repositories:official_list' %}">Official images</a>
+                    </li>
+                    {% if user.is_authenticated and not user.is_admin %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'repositories:official_list' %}">Official images</a>
-                        </li>
-                    {% endif %}
-                    {% if user.is_authenticated %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'repositories:list' %}">
-                                {% if user.is_admin %}Official repositories{% else %}My repositories{% endif %}
-                            </a>
+                            <a class="nav-link" href="{% url 'repositories:list' %}">My repositories</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'repositories:create' %}">
-                                {% if user.is_admin %}Create official repository{% else %}Create repository{% endif %}
-                            </a>
+                            <a class="nav-link" href="{% url 'repositories:create' %}">Create repository</a>
                         </li>
                     {% endif %}
                 </ul>

@@ -94,7 +94,7 @@ def parse_scope(scope):
 
 
 def granted_actions(user, full_name, requested):
-    repository = find_repository(full_name)
+    repository = Repository.objects.by_full_name(full_name)
     if repository is None:
         return []
 
@@ -106,17 +106,6 @@ def granted_actions(user, full_name, requested):
 
     allowed = {'pull': can_pull, 'push': can_push}
     return [action for action in ALLOWED_ACTIONS if action in requested and allowed[action]]
-
-
-def find_repository(full_name):
-    """'ana/web' is a user's repository, 'nginx' an official one."""
-    namespace, _, name = full_name.rpartition('/')
-    repositories = Repository.objects.select_related('owner')
-    if not namespace:
-        return repositories.filter(is_official=True, name=name).first()
-    if '/' in namespace:
-        return None
-    return repositories.filter(is_official=False, owner__username=namespace, name=name).first()
 
 
 def error_response(status, code, message):

@@ -81,3 +81,12 @@ class SetupSuperadminCommandTests(TestCase):
 
         self.assertFalse(User.objects.filter(role=Role.SUPERADMIN).exists())
         self.assertFalse(self.password_file.exists())
+
+    def test_creation_is_logged(self):
+        with self.assertLogs('accounts', level='INFO') as logs:
+            self.run_command()
+
+        self.assertIn('Superadmin admin created', [r.getMessage() for r in logs.records])
+        password = self.password_file.read_text().strip()
+        for record in logs.records:
+            self.assertNotIn(password, str(vars(record)))

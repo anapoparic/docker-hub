@@ -32,3 +32,19 @@ auth:
     service: docker-hub-registry
     issuer: docker-hub-token-server
     rootcertbundle: /certs/registry_token.crt
+
+# After every push the registry tells Django, which saves the tag.
+# Django is called directly (web:8000), not through nginx.
+notifications:
+  endpoints:
+    - name: django
+      url: http://web:8000/registry/notifications/
+      timeout: 3s
+      threshold: 5
+      backoff: 5s
+      # Layer uploads also send events; only manifests (tags) matter
+      ignoredmediatypes:
+        - application/octet-stream
+      ignore:
+        actions:
+          - pull

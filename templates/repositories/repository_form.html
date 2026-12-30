@@ -1,26 +1,20 @@
 {% extends 'base.html' %}
 {% load django_bootstrap5 %}
 
-{% block title %}{% if user.is_admin %}Create official repository{% else %}Create repository{% endif %} · Docker Hub{% endblock %}
+{% block title %}Create repository · Docker Hub{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-9 col-lg-7">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h1 class="h3 mb-4">{% if user.is_admin %}Create official repository{% else %}Create repository{% endif %}</h1>
+                <h1 class="h3 mb-4">Create repository</h1>
                 <form method="post">
                     {% csrf_token %}
                     {% bootstrap_form_errors form type="non_fields" %}
-                    {% if user.is_admin %}
-                        {% bootstrap_field form.name %}
-                        {% bootstrap_field form.description %}
-                        <p class="text-body-secondary small">Official repositories are always public.</p>
-                    {% else %}
-                        {% bootstrap_field form.name addon_before=user.username|add:" /" %}
-                        {% bootstrap_field form.description %}
-                        {% bootstrap_field form.visibility %}
-                    {% endif %}
+                    {% bootstrap_field form.name addon_before=user.username|add:" /" %}
+                    {% bootstrap_field form.description %}
+                    {% bootstrap_field form.visibility %}
                     {% bootstrap_button button_type="submit" content="Create" %}
                 </form>
             </div>

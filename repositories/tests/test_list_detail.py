@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.models import User
+from accounts.models import Role, User
 from repositories.models import Repository, Visibility
 
 
@@ -53,6 +53,13 @@ class RepositoryListViewTests(TestCase):
         self.client.force_login(self.ana)
         response = self.client.get(self.url)
         self.assertContains(response, "You don't have any repositories yet.")
+
+    def test_admin_gets_403(self):
+        admin = User.objects.create_user(
+            username='boss', email='boss@example.com', password='x', role=Role.ADMIN
+        )
+        self.client.force_login(admin)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
 
 
 class RepositoryDetailViewTests(TestCase):

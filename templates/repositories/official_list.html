@@ -3,7 +3,12 @@
 {% block title %}Official images · Docker Hub{% endblock %}
 
 {% block content %}
-<h1 class="h3 mb-1">Official images</h1>
+<div class="d-flex justify-content-between align-items-center mb-1">
+    <h1 class="h3 mb-0">Official images</h1>
+    {% if user.is_admin %}
+        <a class="btn btn-primary" href="{% url 'repositories:official_create' %}">Create official repository</a>
+    {% endif %}
+</div>
 <p class="text-body-secondary mb-3">Maintained by the Docker Hub team and pulled by name only, without a username.</p>
 
 {% if repositories %}
