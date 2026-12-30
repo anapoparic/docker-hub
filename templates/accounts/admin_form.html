@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Add administrator · Docker Hub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-sm-10 col-md-7 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-2">Add administrator</h1>
+                <p class="text-body-secondary small mb-4">The new administrator must change the temporary password on the first login.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+                    {% bootstrap_button button_type="submit" content="Add administrator" extra_classes="w-100" %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

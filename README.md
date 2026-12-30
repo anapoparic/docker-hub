@@ -57,6 +57,8 @@ Log in at http://localhost/accounts/login/. On the first login the superadmin mu
 
 Without Docker, create the superadmin with `python manage.py setup_superadmin`. The password file is in the same place.
 
+The superadmin adds administrators under **Administrators** (http://localhost/accounts/admins/) with a temporary password. The new administrator must change it on the first login, like the superadmin.
+
 The superadmin can also use the Django admin at http://localhost/admin/.
 
 **Lost password file.** The password is created only once. If `secrets/` is deleted, the command only reports that the superadmin already exists. Set a new password with:

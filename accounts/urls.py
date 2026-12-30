@@ -10,4 +10,6 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('password-change/', views.ChangePasswordView.as_view(), name='password_change'),
     path('register/', views.RegisterView.as_view(), name='register'),
+    path('admins/', views.AdminListView.as_view(), name='admin_list'),
+    path('admins/new/', views.AdminCreateView.as_view(), name='admin_create'),
 ]
